@@ -82,7 +82,7 @@
       "version": ">=4.3.0"
     }
   ],
-  "packageManager": "bun@1.3.13",
+  "packageManager": "bun@1.4.5",
   "cordova": {
     "id": "onesignal-cordova-plugin",
     "platforms": [
