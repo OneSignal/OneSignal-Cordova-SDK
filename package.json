@@ -51,14 +51,14 @@
     "@capacitor/cli": "^7.4.4",
     "@types/bun": "latest",
     "@types/cordova": "^11.0.3",
-    "@vitest/coverage-v8": "^4.1.0",
+    "@vitest/coverage-v8": "5.1.0",
     "happy-dom": "^20.0.8",
     "typescript": "^5.9.3",
-    "vite-plus": "^0.1.19"
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1",
+    "vite-plus": "1.5.1"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@latest",
-    "vitest": "npm:@voidzero-dev/vite-plus-test@latest"
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1"
   },
   "engines": [
     {
