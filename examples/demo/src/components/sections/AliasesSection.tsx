@@ -37,18 +37,19 @@ const AliasesSection: FC<AliasesSectionProps> = ({
   );
 
   return (
-    <SectionCard title="ALIASES" onInfoTap={onInfoTap} sectionKey="aliases">
+    <SectionCard title="Aliases" onInfoTap={onInfoTap} sectionKey="aliases">
       <PairList items={items} emptyText="No aliases added" loading={loading} sectionKey="aliases" />
       <ButtonGrid>
         <ActionButton type="button" onClick={() => setAddOpen(true)} data-testid="add_alias_button">
-          ADD ALIAS
+          Add Alias
         </ActionButton>
         <ActionButton
+          variant="secondary"
           type="button"
           onClick={() => setAddMultipleOpen(true)}
           data-testid="add_multiple_aliases_button"
         >
-          ADD ALIASES
+          Add Aliases
         </ActionButton>
       </ButtonGrid>
       <PairInputModal

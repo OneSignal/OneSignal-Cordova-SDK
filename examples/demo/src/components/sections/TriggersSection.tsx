@@ -33,7 +33,7 @@ const TriggersSection: FC<TriggersSectionProps> = ({
   const items = useMemo(() => triggers.map(([key, value]) => ({ key, value })), [triggers]);
 
   return (
-    <SectionCard title="TRIGGERS" onInfoTap={onInfoTap} sectionKey="triggers">
+    <SectionCard title="Triggers" onInfoTap={onInfoTap} sectionKey="triggers">
       <PairList
         items={items}
         emptyText="No triggers added"
@@ -46,32 +46,33 @@ const TriggersSection: FC<TriggersSectionProps> = ({
           onClick={() => setAddOpen(true)}
           data-testid="add_trigger_button"
         >
-          ADD TRIGGER
+          Add Trigger
         </ActionButton>
         <ActionButton
+          variant="secondary"
           type="button"
           onClick={() => setAddMultipleOpen(true)}
           data-testid="add_multiple_triggers_button"
         >
-          ADD TRIGGERS
+          Add Triggers
         </ActionButton>
         {triggers.length > 0 ? (
           <>
             <ActionButton
-              variant="outline"
+              variant="secondary"
               type="button"
               onClick={() => setRemoveOpen(true)}
               data-testid="remove_triggers_button"
             >
-              REMOVE TRIGGERS
+              Remove Triggers
             </ActionButton>
             <ActionButton
-              variant="outline"
+              variant="secondary"
               type="button"
               onClick={onClearAll}
               data-testid="clear_triggers_button"
             >
-              CLEAR ALL
+              Clear All
             </ActionButton>
           </>
         ) : null}

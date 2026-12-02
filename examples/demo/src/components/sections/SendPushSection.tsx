@@ -23,43 +23,45 @@ const SendPushSection: FC<SendPushSectionProps> = ({
   const [customOpen, setCustomOpen] = useState(false);
 
   return (
-    <SectionCard title="SEND PUSH NOTIFICATION" onInfoTap={onInfoTap} sectionKey="send_push">
+    <SectionCard title="Send Push Notification" onInfoTap={onInfoTap} sectionKey="send_push">
       <ButtonGrid>
         <ActionButton
           type="button"
           onClick={() => void onSendNotification(NotificationType.Simple)}
           data-testid="send_simple_button"
         >
-          SIMPLE
+          Simple
         </ActionButton>
         <ActionButton
           type="button"
           onClick={() => void onSendNotification(NotificationType.WithImage)}
           data-testid="send_image_button"
         >
-          WITH IMAGE
+          With Image
         </ActionButton>
         <ActionButton
+          variant="secondary"
           type="button"
           onClick={() => void onSendNotification(NotificationType.WithSound)}
           data-testid="send_sound_button"
         >
-          WITH SOUND
+          With Sound
         </ActionButton>
         <ActionButton
+          variant="secondary"
           type="button"
           onClick={() => setCustomOpen(true)}
           data-testid="send_custom_button"
         >
-          CUSTOM
+          Custom
         </ActionButton>
         <ActionButton
-          variant="outline"
+          variant="secondary"
           type="button"
           onClick={onClearAll}
           data-testid="clear_all_button"
         >
-          CLEAR ALL
+          Clear All
         </ActionButton>
       </ButtonGrid>
       <CustomNotificationModal

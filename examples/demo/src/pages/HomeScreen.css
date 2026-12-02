@@ -1,51 +1,16 @@
-:root {
-  /* Colors */
-  --os-primary: #e54b4d;
-  --os-primary-pressed: #c33f41;
-  --os-primary-tint: rgba(229, 75, 77, 0.1);
-  --os-success: #34a853;
-  --os-grey-700: #616161;
-  --os-grey-600: #757575;
-  --os-grey-500: #9e9e9e;
-  --os-light-background: #f8f9fa;
-  --os-card-background: #ffffff;
-  --os-card-border: rgba(0, 0, 0, 0.1);
-  --os-divider: #e8eaed;
-  --os-warning-background: #fff8e1;
-  --os-backdrop: rgba(0, 0, 0, 0.54);
-  --os-log-background: #1e1e1e;
-  --os-log-text: #d4d4d4;
-
-  /* Spacing */
-  --space-card-gap: 8px;
-  --space-section-gap: 24px;
-  --space-page-padding: 16px;
-
-  /* Typography */
-  --font-size-body-large: 16px;
-  --font-size-body: 14px;
-  --font-size-body-small: 12px;
-  --font-size-label-small: 11px;
-
-  /* Radii */
-  --radius-card: 12px;
-  --radius-button: 8px;
-  --radius-input: 8px;
-  --radius-modal: 28px;
-}
-
 .demo-app {
-  --demo-header-height: calc(56px + var(--ion-safe-area-top));
+  --demo-header-height: calc(48px + var(--ion-safe-area-top));
   background: var(--os-light-background);
   min-height: 100%;
-  color: #212121;
+  color: var(--os-ink);
 }
+
+/* Header */
 
 .brand-header {
   background: var(--os-primary);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   color: #fff;
-  min-height: var(--demo-header-height);
+  height: var(--demo-header-height);
   padding-top: var(--ion-safe-area-top);
   position: sticky;
   top: 0;
@@ -59,68 +24,56 @@
 .brand-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .brand-logo {
-  width: 99px;
   height: 22px;
 }
 
 .brand-subtitle {
-  font-size: var(--font-size-body);
+  font-size: 16px;
   font-weight: 400;
-  color: #fff;
 }
 
-.icon-btn {
-  margin-left: auto;
-  background: transparent;
-  border: 0;
-  color: inherit;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.icon-btn + .icon-btn {
-  margin-left: var(--space-card-gap);
-}
+/* Layout */
 
 .content {
-  padding: var(--space-page-padding);
-  padding-bottom: calc(24px + var(--ion-safe-area-bottom));
+  padding: 16px var(--space-page) calc(16px + var(--ion-safe-area-bottom));
   display: flex;
   flex-direction: column;
-  gap: var(--space-section-gap);
+  gap: var(--space-section);
 }
 
-.section h2 {
-  margin: 0 0 var(--space-card-gap);
-  font-size: var(--font-size-body-small);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--os-grey-700);
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gap);
 }
 
 .section-head {
   display: flex;
   align-items: center;
-  margin-bottom: var(--space-card-gap);
+  height: 24px;
 }
 
 .section-head h2 {
   margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--os-ink);
 }
 
-.section-head .icon-btn {
-  margin-left: auto;
-  margin-right: -11px;
-  color: var(--os-grey-500);
-  font-size: 18px;
-  width: 32px;
-  height: 32px;
+/* 18 glyph in a 48 target; negative margins keep the header 24 tall and the glyph on the card edge. */
+.info-btn {
+  margin: -12px -15px -12px auto;
+  width: 48px;
+  height: 48px;
   padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--os-grey-600);
+  font-size: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -128,56 +81,9 @@
 
 .card {
   background: var(--os-card-background);
-  border-radius: var(--radius-card);
-  padding: 12px;
-  margin-bottom: var(--space-card-gap);
-  border: 2px solid var(--os-card-border);
-}
-
-.kv-card .kv-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.kv-card .kv-row span {
-  font-size: var(--font-size-body);
-}
-
-.kv-card .kv-row span:last-child {
-  text-align: right;
-  font-size: var(--font-size-body-small);
-  font-family: monospace;
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.kv-card .kv-row .id-value {
-  font-size: var(--font-size-body-small);
-  font-family: monospace;
-  user-select: all;
-  -webkit-user-select: all;
-}
-
-.kv-card .language-select {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  font-size: var(--font-size-body-small);
-  --padding-top: 0;
-  --padding-bottom: 0;
-  --padding-start: 0;
-  --padding-end: 0;
-}
-
-/* Popovers mount outside the card, so this can't be scoped under .kv-card. */
-.language-popover {
-  --width: 280px;
-  --max-height: 320px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--os-card-border);
 }
 
 .divider {
@@ -186,205 +92,297 @@
   background: var(--os-divider);
 }
 
-.tip-card {
-  background: var(--os-warning-background);
-  color: var(--os-grey-700);
-  font-size: var(--font-size-body-small);
+/* Card rows */
+
+.kv-row {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  gap: 12px;
 }
 
-.tip-link {
+.kv-label {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.kv-value {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 12px;
+  color: var(--os-grey-700);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kv-value.unset {
+  color: var(--os-grey-500);
+}
+
+/* The 14 glyph keeps the row 24 tall; ::before extends the touch target to 48. */
+.copy-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 14px;
+  height: 24px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--os-grey-600);
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.copy-btn::before {
+  content: '';
+  position: absolute;
+  inset: -12px -17px;
+}
+
+.language-select {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  font-size: 12px;
+  color: var(--os-grey-700);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.language-select::part(icon) {
+  color: var(--os-grey-600);
+  opacity: 1;
+}
+
+/* Popovers mount outside the card, so this can't be scoped under the row. */
+.language-popover {
+  --width: 280px;
+  --max-height: 320px;
+}
+
+/* Guidance banner */
+
+.guidance-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--os-warning-background);
+  border: 1px solid var(--os-warning-border);
+  color: var(--os-warning-text);
+  font-size: 12px;
+}
+
+.guidance-banner svg {
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--os-warning-icon);
+}
+
+.guidance-link {
+  display: block;
+  margin-top: 4px;
   color: var(--os-primary);
   font-weight: 600;
-  font-size: var(--font-size-body-small);
   text-decoration: none;
 }
 
-.toggle-card {
+/* Toggle rows */
+
+.toggle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 4px 0;
 }
 
-.label {
-  font-size: var(--font-size-body);
-  font-weight: 400;
+.toggle-label {
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.sub {
-  font-size: var(--font-size-body-small);
+.toggle-description {
+  font-size: 12px;
   color: var(--os-grey-600);
   margin-top: 2px;
 }
 
+.toggle-row.disabled .toggle-label {
+  opacity: 0.45;
+}
+
+.toggle-row.disabled .toggle-description {
+  opacity: 0.55;
+}
+
+ion-toggle {
+  --track-background: var(--os-switch-track);
+  --track-background-checked: var(--os-primary);
+  --handle-background: #fff;
+  --handle-background-checked: #fff;
+  flex-shrink: 0;
+}
+
+ion-toggle.toggle-disabled {
+  opacity: 0.5;
+}
+
+/* Buttons */
+
 .action-btn {
+  position: relative;
+  overflow: hidden;
   width: 100%;
+  height: 40px;
+  padding: 0 12px;
   border: 0;
+  border-radius: 10px;
   background: var(--os-primary);
   color: #fff;
-  border-radius: var(--radius-button);
-  height: 48px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  margin-bottom: var(--space-card-gap);
-  transition: background-color 100ms ease-out;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-.action-btn:active {
-  background: var(--os-primary-pressed);
+.action-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
 }
 
-.action-btn-content {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-card-gap);
-}
-
-.action-btn-icon {
-  display: inline-flex;
-  align-items: center;
-  font-size: 18px;
+.action-btn:active:not(:disabled)::after {
+  background: var(--os-pressed-overlay);
 }
 
 .action-btn:disabled {
-  background: var(--os-grey-500);
-  color: #fff;
-  opacity: 0.6;
-}
-
-.action-btn.outline {
-  background: transparent;
-  border: 1px solid var(--os-primary);
-  color: var(--os-primary);
-}
-
-.action-btn.outline:active {
-  background: var(--os-primary-tint);
-  border-color: var(--os-primary-pressed);
-  color: var(--os-primary-pressed);
-}
-
-.action-btn.outline:disabled {
-  border-color: var(--os-grey-500);
+  background: var(--os-neutral-background);
   color: var(--os-grey-500);
+}
+
+.action-btn.secondary {
   background: transparent;
-  opacity: 0.6;
+  border: 1.5px solid var(--os-control-border);
+  color: var(--os-ink);
+}
+
+.action-btn.secondary:disabled {
+  color: var(--os-grey-500);
+}
+
+.action-btn-label {
+  display: inline-block;
 }
 
 .button-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-card-gap);
-  margin-bottom: var(--space-card-gap);
+  gap: var(--space-gap);
 }
 
 .button-grid > :last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
-.button-grid .action-btn {
-  margin-bottom: 0;
-  padding: 0 8px;
-  white-space: nowrap;
-  font-size: min(13px, 3.6vw);
-}
-
-.toggle-card ion-toggle {
-  --track-background: #cfd4dc;
-  --track-background-checked: var(--os-primary);
-  --handle-background: #fff;
-  --handle-background-checked: #fff;
-}
-
-.push-card .kv-row-toggle {
-  align-items: center;
-}
-
-.push-card ion-toggle {
-  --track-background: #d7dce4;
-  --track-background-checked: var(--os-primary);
-  --handle-background: #fff;
-  --handle-background-checked: #fff;
-}
-
-.list-card {
-  padding: 12px;
-}
+/* Lists */
 
 .list-item {
-  padding: 4px;
-  border-bottom: 1px solid var(--os-divider);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-card-gap);
+  gap: var(--space-gap);
 }
 
-.list-item:last-child {
-  border-bottom: 0;
+/* 5 above and 1 below the line reads as even between descenders and ascenders. */
+.list-item + .list-item {
+  margin-top: 5px;
+  padding-top: 1px;
+  border-top: 1px solid var(--os-divider);
 }
 
 .list-item.two-line > div {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
-.list-item.two-line .list-key {
-  font-size: var(--font-size-body);
-  color: inherit;
+.list-key {
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.list-item.two-line span {
-  font-size: var(--font-size-body-small);
+.list-value {
+  font-size: 12px;
   color: var(--os-grey-600);
 }
 
-.list-item span {
-  font-size: var(--font-size-body);
+.list-text {
+  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.list-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 0;
-  color: var(--os-grey-600);
-}
-
-.empty {
-  text-align: center;
-  font-size: var(--font-size-body);
-  color: var(--os-grey-600);
-  padding: 12px 0;
-  margin: 0;
-}
-
+/* 16 glyph on the card edge; ::before extends the touch target. */
 .delete-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 24px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--os-primary);
+  color: var(--os-grey-600);
+  font-size: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  line-height: 1;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  font-size: 18px;
+}
+
+.delete-btn::before {
+  content: '';
+  position: absolute;
+  inset: -8px -16px;
+}
+
+.list-slot {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 12px;
+  color: var(--os-grey-500);
+}
+
+.list-slot ion-spinner {
+  width: 18px;
+  height: 18px;
+  color: var(--os-primary);
 }
 
 .more-link {
-  background: transparent;
-  border: 0;
-  color: var(--os-primary);
-  font-size: var(--font-size-body);
-  font-weight: 500;
-  padding: 4px 0;
-  cursor: pointer;
-  text-align: center;
   width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--os-primary);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
 }
+
+/* Dialogs */
 
 .modal-backdrop {
   position: fixed;
@@ -403,172 +401,155 @@
 .modal-card {
   width: min(640px, 100%);
   max-height: 100%;
-  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
   background: var(--os-card-background);
-  border-radius: var(--radius-modal);
-  padding: 24px;
+  border-radius: 24px;
+  padding: 20px 20px 0;
+}
+
+/* Lets the form's fields and actions join the card's flex column. */
+.modal-card > form,
+.modal-card > .modal-contents {
+  display: contents;
 }
 
 .modal-card h3 {
-  margin: 0 0 16px;
-  font-size: 24px;
-  font-weight: 400;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
 }
 
-.modal-card input,
+.modal-card p {
+  margin: 0;
+}
+
+/* Long content scrolls here so the actions stay on screen. */
+.modal-scroll {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-card input:not([type='radio']):not([type='checkbox']),
 .modal-card textarea {
   width: 100%;
-  border: 1px solid var(--os-grey-700);
-  border-radius: var(--radius-input);
-  padding: 14px 12px;
-  font-size: var(--font-size-body);
-  margin-bottom: 12px;
-  color: inherit;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--os-control-border);
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--os-ink);
 }
 
+/* The extra 1px ring makes the 2px focus border without shifting layout. */
 .modal-card input:focus,
 .modal-card textarea:focus {
-  outline: 2px solid var(--os-primary);
-  outline-offset: -1px;
-  border-color: transparent;
+  outline: none;
+  border-color: var(--os-primary);
+  box-shadow: inset 0 0 0 1px var(--os-primary);
 }
 
 .modal-card input::placeholder,
 .modal-card textarea::placeholder {
-  color: var(--os-grey-600);
+  color: var(--os-grey-500);
 }
 
 .modal-card textarea {
-  min-height: 90px;
-  max-height: 200px;
-  resize: vertical;
+  min-height: 82px;
+  max-height: 122px;
+  resize: none;
 }
 
 .inline-fields {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.row-with-remove {
-  align-items: center;
+.inline-fields .delete-btn::before {
+  inset: -12px -16px;
 }
 
 .text-btn {
-  background: transparent;
+  align-self: center;
   border: 0;
+  background: transparent;
   color: var(--os-primary);
-  font-weight: 700;
-  margin: 4px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 12px;
 }
 
-.text-btn-center {
-  display: block;
-  margin: 4px auto 12px;
+.choice-list {
+  display: flex;
+  flex-direction: column;
 }
 
-.multi-row-divider {
-  height: 1px;
-  background: var(--os-divider);
-  margin: 0 0 10px;
-}
-
-.checkbox-list label,
-.radio-list label {
+.choice-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 16px;
 }
 
-.multi-select-remove-modal .checkbox-list label {
-  gap: 14px;
-  margin-bottom: 18px;
-}
-
-.multi-select-remove-modal .checkbox-list input[type='checkbox'] {
-  width: 24px;
-  height: 24px;
+.choice-row input {
+  width: 20px;
+  height: 20px;
   margin: 0;
-  accent-color: var(--os-primary);
   flex-shrink: 0;
+  accent-color: var(--os-primary);
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 24px;
+  padding-bottom: 12px;
 }
 
 .modal-actions button {
   border: 0;
   background: transparent;
   color: var(--os-primary);
-  font-size: var(--font-size-body);
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   padding: 8px 12px;
+}
+
+.modal-actions .modal-cancel {
+  color: var(--os-grey-700);
 }
 
 .modal-actions button:disabled {
   color: var(--os-grey-500);
 }
 
-.tooltip-options {
-  margin-top: 10px;
-}
-
-.tooltip-option + .tooltip-option {
-  margin-top: var(--space-card-gap);
-}
-
 .tooltip-option p {
-  margin: 4px 0 0;
-}
-
-.outcome-title {
-  margin-bottom: 16px;
-  font-size: 24px;
-  font-weight: 400;
-}
-
-.outcome-radio-list label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  min-height: 24px;
-  font-size: var(--font-size-body-large);
-}
-
-.outcome-radio-list input[type='radio'] {
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  flex-shrink: 0;
-  accent-color: var(--os-primary);
-}
-
-.outcome-input {
-  margin-top: var(--space-card-gap);
-  margin-bottom: 0;
-  border-radius: var(--radius-input);
-  padding: 14px 12px;
-  font-size: 18px;
-}
-
-.outcome-actions {
-  margin-top: 18px;
-  gap: 28px;
+  margin-top: 4px;
+  color: var(--os-grey-600);
+  font-size: 14px;
 }
 
 .error {
-  color: #d33f45;
   margin: 0;
+  color: var(--os-primary);
+  font-size: 12px;
 }
 
-.text-success {
-  color: var(--os-success);
-}
+/* Inline input rows (Live Activities) */
 
 .inline-input-row {
   display: flex;
@@ -577,8 +558,12 @@
   gap: 12px;
 }
 
+.inline-input-row + .inline-input-row {
+  margin-top: 4px;
+}
+
 .inline-input-label {
-  font-size: var(--font-size-body);
+  font-size: 14px;
   color: var(--os-grey-600);
   min-width: 80px;
   flex-shrink: 0;
@@ -586,29 +571,30 @@
 
 .inline-input-field {
   flex: 1;
+  min-width: 0;
   text-align: right;
-  font-size: var(--font-size-body);
-  color: #212121;
+  font: inherit;
+  font-size: 14px;
+  color: var(--os-ink);
   padding: 4px 0;
   border: none;
   background: transparent;
   outline: none;
-  min-width: 0;
 }
 
 .inline-input-field::placeholder {
   color: var(--os-grey-500);
 }
 
-.loading-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--os-backdrop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 60;
+/* Snackbar */
+
+ion-toast.os-snackbar {
+  --background: var(--os-ink);
+  --color: #fff;
+  --border-radius: 10px;
 }
+
+/* Log view */
 
 .log-view {
   position: sticky;
@@ -616,42 +602,51 @@
   z-index: 29;
   background: var(--os-log-background);
   color: var(--os-log-text);
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: var(--font-size-label-small);
 }
 
 .log-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 24px;
-  padding: 0 var(--space-page-padding);
-  color: var(--os-grey-500);
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  height: 28px;
+  padding: 0 8px 0 16px;
+  background: var(--os-log-header);
+  border-bottom: 1px solid var(--os-log-border);
 }
 
-.log-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.log-view.collapsed .log-head {
+  border-bottom: 0;
+}
+
+.log-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.log-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--os-log-badge);
+  color: var(--os-log-muted);
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .log-head button {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--os-log-muted);
   display: inline-flex;
   align-items: center;
-  background: transparent;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.log-head svg {
+  justify-content: center;
   font-size: 18px;
 }
 
-.log-head .log-clear svg {
+.log-head .log-clear {
+  margin-left: auto;
   font-size: 14px;
 }
 
@@ -661,18 +656,23 @@
 
 .log-list {
   height: 100px;
-  font-size: 10px;
+  box-sizing: border-box;
   overflow-y: auto;
-  padding: 0 var(--space-page-padding) 6px;
+  padding: 3px var(--space-page);
+  font-size: 9px;
+  line-height: 1.5;
 }
 
 .log-entry {
   white-space: pre-wrap;
-  word-break: break-all;
-  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.log-time,
+.log-time {
+  color: var(--os-log-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .log-empty {
-  color: var(--os-grey-600);
+  color: var(--os-log-muted);
 }

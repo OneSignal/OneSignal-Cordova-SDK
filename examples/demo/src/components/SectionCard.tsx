@@ -14,7 +14,7 @@ const SectionCard: FC<SectionCardProps> = ({ title, onInfoTap, sectionKey, child
       <h2>{title}</h2>
       {onInfoTap ? (
         <button
-          className="icon-btn"
+          className="info-btn"
           type="button"
           onClick={onInfoTap}
           aria-label={`${title} info`}

@@ -33,7 +33,7 @@ const TagsSection: FC<TagsSectionProps> = ({
   const items = useMemo(() => tags.map(([key, value]) => ({ key, value })), [tags]);
 
   return (
-    <SectionCard title="TAGS" onInfoTap={onInfoTap} sectionKey="tags">
+    <SectionCard title="Tags" onInfoTap={onInfoTap} sectionKey="tags">
       <PairList
         items={items}
         emptyText="No tags added"
@@ -43,23 +43,24 @@ const TagsSection: FC<TagsSectionProps> = ({
       />
       <ButtonGrid>
         <ActionButton type="button" onClick={() => setAddOpen(true)} data-testid="add_tag_button">
-          ADD TAG
+          Add Tag
         </ActionButton>
         <ActionButton
+          variant="secondary"
           type="button"
           onClick={() => setAddMultipleOpen(true)}
           data-testid="add_multiple_tags_button"
         >
-          ADD TAGS
+          Add Tags
         </ActionButton>
         {tags.length > 0 ? (
           <ActionButton
-            variant="outline"
+            variant="secondary"
             type="button"
             onClick={() => setRemoveOpen(true)}
             data-testid="remove_tags_button"
           >
-            REMOVE TAGS
+            Remove Tags
           </ActionButton>
         ) : null}
       </ButtonGrid>
