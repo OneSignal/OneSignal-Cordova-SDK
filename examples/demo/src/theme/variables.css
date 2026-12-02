@@ -1,2 +1,70 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+/* Static Google Sans Flex instances, one file per weight the demo uses. */
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-weight: 400;
+  src: url('../assets/fonts/GoogleSansFlex-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-weight: 500;
+  src: url('../assets/fonts/GoogleSansFlex-Medium.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-weight: 600;
+  src: url('../assets/fonts/GoogleSansFlex-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-weight: 700;
+  src: url('../assets/fonts/GoogleSansFlex-Bold.ttf') format('truetype');
+}
+
+:root {
+  /* Colors */
+  --os-primary: #e54b4d;
+  --os-ink: #1f2328;
+  --os-grey-700: #57606a;
+  --os-grey-600: #6e7781;
+  --os-grey-500: #9aa2ac;
+  --os-light-background: #f7f7f7;
+  --os-card-background: #ffffff;
+  --os-card-border: #e5e7eb;
+  --os-control-border: #d5dae1;
+  --os-divider: #eceef2;
+  --os-switch-track: #d0d5dd;
+  --os-neutral-background: #eef0f3;
+  --os-pressed-overlay: rgba(0, 0, 0, 0.12);
+  --os-warning-background: #fff9e6;
+  --os-warning-border: #f2d68a;
+  --os-warning-icon: #b7791f;
+  --os-warning-text: #6b4a12;
+  --os-backdrop: rgba(0, 0, 0, 0.54);
+  --os-log-background: #16181d;
+  --os-log-header: #1e2128;
+  --os-log-border: rgba(255, 255, 255, 0.08);
+  --os-log-badge: #2b303b;
+  --os-log-muted: #7e8594;
+  --os-log-text: #d8dee9;
+
+  /* Spacing */
+  --space-gap: 8px;
+  --space-section: 20px;
+  --space-page: 16px;
+
+  --os-font: 'Google Sans Flex', system-ui, sans-serif;
+  --ion-font-family: var(--os-font);
+}
+
+body {
+  font-family: var(--os-font);
+  color: var(--os-ink);
+}
+
+button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}

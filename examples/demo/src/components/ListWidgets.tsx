@@ -35,13 +35,13 @@ interface SingleListProps {
 }
 
 export const EmptyState: FC<EmptyStateProps> = ({ text, testID }) => (
-  <p className="empty" data-testid={testID}>
+  <p className="list-slot" data-testid={testID}>
     {text}
   </p>
 );
 
 export const LoadingState: FC<LoadingStateProps> = ({ testID }) => (
-  <div className="list-loading" data-testid={testID}>
+  <div className="list-slot" data-testid={testID}>
     <IonSpinner name="crescent" />
   </div>
 );
@@ -53,7 +53,7 @@ export const PairList: FC<PairListProps> = ({
   loading = false,
   sectionKey,
 }) => (
-  <div className="card list-card">
+  <div className="card">
     {items.length ? (
       items.map((item) => (
         <div
@@ -68,7 +68,10 @@ export const PairList: FC<PairListProps> = ({
             >
               {item.key}
             </span>
-            <span data-testid={sectionKey ? `${sectionKey}_pair_value_${item.key}` : undefined}>
+            <span
+              className="list-value"
+              data-testid={sectionKey ? `${sectionKey}_pair_value_${item.key}` : undefined}
+            >
               {item.value}
             </span>
           </div>
@@ -106,12 +109,15 @@ export const SingleList: FC<SingleListProps> = ({
   const hiddenCount = items.length - COLLAPSE_THRESHOLD;
 
   return (
-    <div className="card list-card">
+    <div className="card">
       {items.length ? (
         <>
           {displayItems.map((item) => (
             <div key={item} className="list-item">
-              <span data-testid={sectionKey ? `${sectionKey}_value_${item}` : undefined}>
+              <span
+                className="list-text"
+                data-testid={sectionKey ? `${sectionKey}_value_${item}` : undefined}
+              >
                 {item}
               </span>
               {onRemove ? (

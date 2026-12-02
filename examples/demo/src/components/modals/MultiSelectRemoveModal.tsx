@@ -28,11 +28,11 @@ const MultiSelectRemoveModal: FC<MultiSelectRemoveModalProps> = ({
 
   return (
     <ModalShell open={open}>
-      <div className="multi-select-remove-modal">
+      <div className="modal-contents">
         <h3>{title}</h3>
-        <div className="checkbox-list">
+        <div className="modal-scroll choice-list">
           {items.map(([key]) => (
-            <label key={key}>
+            <label key={key} className="choice-row">
               <input
                 type="checkbox"
                 checked={selectedKeys.includes(key)}
@@ -50,7 +50,7 @@ const MultiSelectRemoveModal: FC<MultiSelectRemoveModalProps> = ({
           ))}
         </div>
         <div className="modal-actions">
-          <button type="button" onClick={onClose}>
+          <button type="button" className="modal-cancel" onClick={onClose}>
             Cancel
           </button>
           <button

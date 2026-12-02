@@ -23,9 +23,9 @@ const OutcomesSection: FC<OutcomesSectionProps> = ({
   const showSnackbar = useSnackbar();
 
   return (
-    <SectionCard title="OUTCOME EVENTS" sectionKey="outcomes" onInfoTap={onInfoTap}>
+    <SectionCard title="Outcomes" sectionKey="outcomes" onInfoTap={onInfoTap}>
       <ActionButton type="button" onClick={() => setOpen(true)} data-testid="send_outcome_button">
-        SEND OUTCOME
+        Send Outcome
       </ActionButton>
       <OutcomeModal
         open={open}
