@@ -68,10 +68,7 @@
     </config-file>
 
     <podspec>
-        <config>
-            <source url="https://cdn.cocoapods.org/"/>
-        </config>
-        <pods use-frameworks="true">
+        <pods>
             <pod name="OneSignalCordovaDependencies" git="https://github.com/OneSignal/OneSignal-Cordova-SDK.git" tag="5.6.4" nospm="true" />
         </pods>
     </podspec>

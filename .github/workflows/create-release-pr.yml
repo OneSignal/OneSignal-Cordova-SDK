@@ -163,6 +163,10 @@ jobs:
             echo "::error::Failed to update iOS SDK version in Package.swift to ${VERSION}"
             exit 1
           fi
+          if ! grep -q "version = ${VERSION};" examples/demo/ios/App/App.xcodeproj/project.pbxproj; then
+            echo "::error::Failed to update iOS SDK version in the demo project to ${VERSION}"
+            exit 1
+          fi
           echo "✓ Updated Package.swift and demo SPM requirement with iOS SDK ${VERSION}"
 
           # Only commit if there are changes

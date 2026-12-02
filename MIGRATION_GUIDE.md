@@ -53,7 +53,7 @@ If your app does not use `OneSignal.Location`, set `ONESIGNAL_DISABLE_LOCATION=t
 
 ### Notification Service Extension Changes
 
-In Xcode, add the `https://github.com/OneSignal/OneSignal-XCFramework` Swift package to the notification service extension target and link the `OneSignalExtension` product. If the extension still has an `OneSignalXCFramework` pod in your `Podfile`, remove it.
+In Xcode, add the `https://github.com/OneSignal/OneSignal-XCFramework` Swift package to the notification service extension target and link the `OneSignalExtension` product. If you have a Live Activity widget, link the `OneSignalFramework` product to that target. If either target still has an `OneSignalXCFramework` pod in your `Podfile`, remove it.
 
 # API Changes
 
