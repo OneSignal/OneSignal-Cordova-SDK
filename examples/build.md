@@ -114,11 +114,12 @@ Do not add `cordova-android`, `cordova-ios`, or `cordova.platforms` to this Capa
 
 ### Environment variables
 
-Vite env vars are read in `useOneSignal.ts` and `OneSignalApiService.ts`:
+Vite env vars are read in `useOneSignal.ts`, `OneSignalApiService.ts` and `config.ts`:
 
-- `VITE_ONESIGNAL_APP_ID` -- OneSignal App ID. Falls back to a hardcoded `DEFAULT_APP_ID` if missing/empty.
+- `VITE_ONESIGNAL_APP_ID` -- OneSignal App ID. Falls back to `DEFAULT_APP_ID` (`config.ts`) if missing/empty.
 - `VITE_ONESIGNAL_API_KEY` -- REST API key used by `OneSignalApiService` for push sends and Live Activity update/end.
 - `VITE_ONESIGNAL_ANDROID_CHANNEL_ID` -- Android channel id for the `WithSound` notification template. Falls back to `DEFAULT_ANDROID_CHANNEL_ID`.
+- `VITE_SHOW_JWT` -- reserved for the JWT UI (`SHOW_JWT` in `config.ts`). Has no effect until the Cordova SDK exposes the JWT APIs.
 
 ### Native Setup
 
@@ -306,7 +307,9 @@ All listeners are removed in the `useEffect` cleanup.
 
 ## Theme
 
-Define shared design tokens as CSS custom properties on `:root` in `pages/HomeScreen.css`. Do not use a `tokens.ts` file. Avoid inline `style` attributes in TSX, use CSS classes instead.
+Define shared design tokens as CSS custom properties on `:root` in `theme/variables.css`, and component styles in `pages/HomeScreen.css`. Do not use a `tokens.ts` file. Avoid inline `style` attributes in TSX, use CSS classes instead.
+
+The font is Google Sans Flex: static Regular, Medium, SemiBold and Bold files in `src/assets/fonts` (license in `src/assets/licenses`), declared with `@font-face` in `theme/variables.css` and set as `--ion-font-family`. Bundling keeps the demo working offline.
 
 ---
 
@@ -319,7 +322,7 @@ When using `IonContent fullscreen`, apply safe-area padding for custom headers/f
   padding-top: var(--ion-safe-area-top);
 }
 .content {
-  padding-bottom: calc(24px + var(--ion-safe-area-bottom));
+  padding-bottom: calc(16px + var(--ion-safe-area-bottom));
 }
 ```
 
@@ -327,7 +330,7 @@ Coordinate fixed/sticky bars with a shared header height variable:
 
 ```css
 .demo-app {
-  --demo-header-height: calc(56px + var(--ion-safe-area-top));
+  --demo-header-height: calc(48px + var(--ion-safe-area-top));
 }
 .brand-header {
   position: sticky;
@@ -381,10 +384,12 @@ examples/demo/
 └── src/
     ├── App.tsx
     ├── main.tsx
+    ├── config.ts
     ├── hooks/
     │   └── useOneSignal.ts
     ├── services/
     │   ├── OneSignalApiService.ts
+    │   ├── Clipboard.ts
     │   ├── PreferencesService.ts
     │   └── TooltipHelper.ts
     ├── models/
@@ -394,6 +399,7 @@ examples/demo/
     │   ├── SectionCard.tsx
     │   ├── ToggleRow.tsx
     │   ├── ActionButton.tsx
+    │   ├── CardKvRow.tsx
     │   ├── ListWidgets.tsx
     │   ├── ToastProvider.tsx
     │   ├── modals/
@@ -429,6 +435,8 @@ examples/demo/
     ├── theme/
     │   └── variables.css
     └── assets/
+        ├── fonts/
+        ├── licenses/
         └── onesignal_logo.svg
 ```
 

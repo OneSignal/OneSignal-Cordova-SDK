@@ -49,7 +49,7 @@ const SingleInputModal: FC<SingleInputModalProps> = ({
           data-testid={inputTestId}
         />
         <div className="modal-actions">
-          <button type="button" onClick={onClose}>
+          <button type="button" className="modal-cancel" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" data-testid="singleinput_confirm_button">

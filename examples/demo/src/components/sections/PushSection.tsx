@@ -1,8 +1,9 @@
-import { IonToggle } from '@ionic/react';
 import type { FC } from 'react';
 
 import ActionButton from '../ActionButton';
+import CardKvRow from '../CardKvRow';
 import SectionCard from '../SectionCard';
+import { ToggleRow } from '../ToggleRow';
 
 interface PushSectionProps {
   pushSubscriptionId: string | null | undefined;
@@ -23,38 +24,31 @@ const PushSection: FC<PushSectionProps> = ({
   onPromptPush,
   onInfoTap,
 }) => (
-  <SectionCard title="PUSH" onInfoTap={onInfoTap} sectionKey="push">
-    <div className="card kv-card push-card">
-      <div className="kv-row">
-        <span>Push ID</span>
-        <span className="id-value" data-testid="push_id_value">
-          {pushSubscriptionId ?? '—'}
-        </span>
-      </div>
+  <SectionCard title="Push" onInfoTap={onInfoTap} sectionKey="push">
+    <div className="card">
+      <CardKvRow label="Push ID" value={pushSubscriptionId} testID="push_id_value" copyable />
       <div className="divider" />
-      <div className="kv-row">
-        <span>Status</span>
-        <span data-testid="push_subscription_status">
-          {isPushEnabled && hasNotificationPermission && pushSubscriptionToken
+      <CardKvRow
+        label="Status"
+        value={
+          isPushEnabled && hasNotificationPermission && pushSubscriptionToken
             ? 'Subscribed'
-            : 'Unsubscribed'}
-        </span>
-      </div>
+            : 'Unsubscribed'
+        }
+        testID="push_subscription_status"
+      />
       <div className="divider" />
-      <div className="kv-row kv-row-toggle">
-        <span>Opted In</span>
-        <IonToggle
-          checked={isPushEnabled}
-          onIonChange={(event) => onTogglePush(event.detail.checked)}
-          aria-label="Push opted in"
-          disabled={!hasNotificationPermission}
-          data-testid="push_enabled_toggle"
-        />
-      </div>
+      <ToggleRow
+        label="Opted In"
+        checked={isPushEnabled}
+        onToggle={onTogglePush}
+        disabled={!hasNotificationPermission}
+        testID="push_enabled_toggle"
+      />
     </div>
     {!hasNotificationPermission ? (
       <ActionButton type="button" onClick={onPromptPush} data-testid="prompt_push_button">
-        PROMPT PUSH
+        Prompt Push
       </ActionButton>
     ) : null}
   </SectionCard>

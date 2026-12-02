@@ -31,11 +31,13 @@ Optionally set your own OneSignal credentials in `.env`:
 VITE_ONESIGNAL_APP_ID=your-onesignal-app-id
 VITE_ONESIGNAL_API_KEY=your-onesignal-api-key
 VITE_ONESIGNAL_ANDROID_CHANNEL_ID=
+VITE_SHOW_JWT=false
 ```
 
 - `VITE_ONESIGNAL_APP_ID`: optional. Defaults to the shared demo app.
 - `VITE_ONESIGNAL_API_KEY`: REST API key, used to update and end live activities. Sending notifications from the demo doesn't need it.
 - `VITE_ONESIGNAL_ANDROID_CHANNEL_ID`: optional Android notification channel for the sound test notification. Falls back to a built-in default channel.
+- `VITE_SHOW_JWT`: reserved for the identity verification (JWT) UI. Has no effect until the Cordova SDK exposes the JWT APIs.
 
 The `VITE_*` values are built into the web bundle, so rerun setup (`vp run android` / `vp run ios`) after changing `.env`. The demo's own dependencies are installed by setup.
 

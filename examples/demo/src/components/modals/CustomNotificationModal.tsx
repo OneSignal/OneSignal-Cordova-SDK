@@ -40,7 +40,7 @@ const CustomNotificationModal: FC<CustomNotificationModalProps> = ({ open, onClo
         />
         <input value={body} onChange={(event) => setBody(event.target.value)} placeholder="Body" />
         <div className="modal-actions">
-          <button type="button" onClick={onClose}>
+          <button type="button" className="modal-cancel" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" disabled={!title.trim() || !body.trim()}>
