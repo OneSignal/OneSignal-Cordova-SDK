@@ -25,12 +25,16 @@ public class MainActivity extends BridgeActivity {
         // drawing the page behind them, so the padding shows this background. The splash
         // screen's theme swap resets the window background, so it's reapplied on layout.
         SystemBarsBackground background = new SystemBarsBackground();
-        getWindow().getDecorView().addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(view);
-            if (insets == null) return;
-            background.setStatusBarHeight(insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()).top);
-            if (view.getBackground() != background) view.setBackground(background);
-        });
+        getWindow()
+                .getDecorView()
+                .addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(view);
+                    if (insets == null) return;
+                    background.setStatusBarHeight(insets.getInsets(
+                                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout())
+                            .top);
+                    if (view.getBackground() != background) view.setBackground(background);
+                });
     }
 
     /** Header color behind the status bar, page color everywhere else. */
