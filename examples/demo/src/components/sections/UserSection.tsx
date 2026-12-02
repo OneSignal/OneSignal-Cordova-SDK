@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
+import CardKvRow from '../CardKvRow';
 import SingleInputModal from '../modals/SingleInputModal';
 import SectionCard from '../SectionCard';
 
@@ -86,24 +87,17 @@ const UserSection: FC<UserSectionProps> = ({
   };
 
   return (
-    <SectionCard title="USER" sectionKey="user">
-      <div className="card kv-card">
-        <div className="kv-row">
-          <span>Status</span>
-          <span className={isLoggedIn ? 'text-success' : undefined} data-testid="user_status_value">
-            {isLoggedIn ? 'Logged In' : 'Anonymous'}
-          </span>
-        </div>
+    <SectionCard title="User" sectionKey="user">
+      <div className="card">
+        <CardKvRow
+          label="External ID"
+          value={externalUserId}
+          testID="user_external_id_value"
+          copyable
+        />
         <div className="divider" />
         <div className="kv-row">
-          <span>External ID</span>
-          <span className="id-value" data-testid="user_external_id_value">
-            {externalUserId ?? '—'}
-          </span>
-        </div>
-        <div className="divider" />
-        <div className="kv-row">
-          <span>Language</span>
+          <span className="kv-label">Language</span>
           <IonSelect
             className="language-select"
             interface="popover"
@@ -129,16 +123,16 @@ const UserSection: FC<UserSectionProps> = ({
           onClick={() => setLoginOpen(true)}
           data-testid="login_user_button"
         >
-          {isLoggedIn ? 'SWITCH USER' : 'LOGIN USER'}
+          {isLoggedIn ? 'Switch User' : 'Login User'}
         </ActionButton>
         {isLoggedIn ? (
           <ActionButton
-            variant="outline"
+            variant="secondary"
             type="button"
             onClick={handleLogout}
             data-testid="logout_user_button"
           >
-            LOGOUT USER
+            Logout User
           </ActionButton>
         ) : null}
       </ButtonGrid>

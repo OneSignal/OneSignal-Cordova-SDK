@@ -1,7 +1,10 @@
-import { IonToggle } from '@ionic/react';
 import type { FC } from 'react';
+import { MdInfoOutline } from 'react-icons/md';
 
+import { DEFAULT_APP_ID } from '../../config';
+import CardKvRow from '../CardKvRow';
 import SectionCard from '../SectionCard';
+import { ToggleRow } from '../ToggleRow';
 
 interface AppSectionProps {
   appId: string;
@@ -17,54 +20,48 @@ const AppSection: FC<AppSectionProps> = ({
   privacyConsentGiven,
   onToggleConsent,
   onTogglePrivacyConsent,
-}) => {
-  return (
-    <SectionCard title="APP" sectionKey="app">
-      <div className="card kv-card">
-        <div className="kv-row">
-          <span>App ID</span>
-          <span className="id-value" data-testid="app_id_value">
-            {appId}
-          </span>
+}) => (
+  <SectionCard title="App" sectionKey="app">
+    {appId === DEFAULT_APP_ID ? (
+      <div className="guidance-banner">
+        <MdInfoOutline />
+        <div>
+          Set your App ID and rebuild to test all features
+          <a
+            className="guidance-link"
+            href="https://onesignal.com"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Create an app at onesignal.com
+          </a>
         </div>
       </div>
-      <div className="card tip-card">
-        <div>Add your own App ID, then rebuild to fully test all functionality.</div>
-        <a className="tip-link" href="https://onesignal.com" target="_blank" rel="noreferrer">
-          Get your keys at onesignal.com
-        </a>
-      </div>
-      <div className="card">
-        <div className="toggle-card">
-          <div>
-            <div className="label">Consent Required</div>
-            <div className="sub">Require consent before SDK processes data</div>
-          </div>
-          <IonToggle
-            checked={consentRequired}
-            onIonChange={(event) => onToggleConsent(event.detail.checked)}
-            data-testid="consent_required_toggle"
+    ) : null}
+    <div className="card">
+      <CardKvRow label="App ID" value={appId} testID="app_id_value" copyable />
+      <div className="divider" />
+      <ToggleRow
+        label="Consent Required"
+        description="Require consent before SDK processes data"
+        checked={consentRequired}
+        onToggle={onToggleConsent}
+        testID="consent_required_toggle"
+      />
+      {consentRequired ? (
+        <>
+          <div className="divider" />
+          <ToggleRow
+            label="Privacy Consent"
+            description="Consent given for data collection"
+            checked={privacyConsentGiven}
+            onToggle={onTogglePrivacyConsent}
+            testID="privacy_consent_toggle"
           />
-        </div>
-        {consentRequired ? (
-          <>
-            <div className="divider" />
-            <div className="toggle-card">
-              <div>
-                <div className="label">Privacy Consent</div>
-                <div className="sub">Consent given for data collection</div>
-              </div>
-              <IonToggle
-                checked={privacyConsentGiven}
-                onIonChange={(event) => onTogglePrivacyConsent(event.detail.checked)}
-                data-testid="privacy_consent_toggle"
-              />
-            </div>
-          </>
-        ) : null}
-      </div>
-    </SectionCard>
-  );
-};
+        </>
+      ) : null}
+    </div>
+  </SectionCard>
+);
 
 export default AppSection;

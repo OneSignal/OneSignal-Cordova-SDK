@@ -23,6 +23,13 @@ const ORDER_STATUSES = [
   },
 ];
 
+function titleCase(status: string): string {
+  return status
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 interface LiveActivitySectionProps {
   hasApiKey: boolean;
   onStart: (
@@ -97,7 +104,7 @@ const LiveActivitySection: FC<LiveActivitySectionProps> = ({
   const isEmpty = !activityId.trim();
 
   return (
-    <SectionCard title="LIVE ACTIVITIES" onInfoTap={onInfoTap} sectionKey="live_activities">
+    <SectionCard title="Live Activities" onInfoTap={onInfoTap} sectionKey="live_activities">
       <div className="card">
         <div className="inline-input-row">
           <label className="inline-input-label" htmlFor="la-activity-id">
@@ -115,7 +122,6 @@ const LiveActivitySection: FC<LiveActivitySectionProps> = ({
             data-testid="live_activity_id_input"
           />
         </div>
-        <div className="divider" />
         <div className="inline-input-row">
           <label className="inline-input-label" htmlFor="la-order-number">
             Order #
@@ -141,7 +147,7 @@ const LiveActivitySection: FC<LiveActivitySectionProps> = ({
           disabled={isEmpty}
           data-testid="start_live_activity_button"
         >
-          START ACTIVITY
+          Start Activity
         </ActionButton>
 
         <ActionButton
@@ -150,17 +156,17 @@ const LiveActivitySection: FC<LiveActivitySectionProps> = ({
           disabled={isEmpty || updating || !hasApiKey}
           data-testid="update_live_activity_button"
         >
-          {`UPDATE → ${nextStatus.status.replace(/_/g, ' ').toUpperCase()}`}
+          {`Update → ${titleCase(nextStatus.status)}`}
         </ActionButton>
 
         <ActionButton
-          variant="outline"
+          variant="secondary"
           type="button"
           onClick={handleEnd}
           disabled={isEmpty || updating || !hasApiKey}
           data-testid="end_live_activity_button"
         >
-          END ACTIVITY
+          End Activity
         </ActionButton>
       </ButtonGrid>
     </SectionCard>

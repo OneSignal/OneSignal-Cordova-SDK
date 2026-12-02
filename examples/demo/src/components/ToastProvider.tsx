@@ -35,6 +35,7 @@ export const ToastProvider: FC<ToastProviderProps> = ({ children }) => {
         <IonToast
           key={toast.id}
           isOpen
+          className="os-snackbar"
           message={toast.message}
           duration={TOAST_DURATION_MS}
           onDidDismiss={() => setToast((curr) => (curr?.id === toast.id ? null : curr))}

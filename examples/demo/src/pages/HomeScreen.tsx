@@ -189,11 +189,12 @@ const HomeScreen: FC = () => {
 
             <section className="section">
               <ActionButton
+                variant="secondary"
                 type="button"
                 onClick={() => history.push('/secondary')}
                 data-testid="next_screen_button"
               >
-                NEXT SCREEN
+                Next Screen
               </ActionButton>
             </section>
           </main>

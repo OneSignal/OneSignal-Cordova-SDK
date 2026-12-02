@@ -16,9 +16,9 @@ const CustomEventsSection: FC<CustomEventsSectionProps> = ({ onTrackEvent, onInf
   const showSnackbar = useSnackbar();
 
   return (
-    <SectionCard title="CUSTOM EVENTS" sectionKey="custom_events" onInfoTap={onInfoTap}>
+    <SectionCard title="Custom Events" sectionKey="custom_events" onInfoTap={onInfoTap}>
       <ActionButton type="button" onClick={() => setOpen(true)} data-testid="track_event_button">
-        TRACK EVENT
+        Track Event
       </ActionButton>
       <TrackEventModal
         open={open}

@@ -7,14 +7,13 @@ import OneSignal, {
 } from 'onesignal-cordova-plugin';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { DEFAULT_APP_ID } from '../config';
 import type { NotificationType } from '../models/NotificationType';
 import { log } from '../services/LogService';
 import OneSignalApiService from '../services/OneSignalApiService';
 import PreferencesService from '../services/PreferencesService';
 
-const DEFAULT_APP_ID = '1154c350-e715-4b71-a58b-1b84b6745baa';
-const RESOLVED_APP_ID =
-  (import.meta.env.VITE_ONESIGNAL_APP_ID as string | undefined)?.trim() || DEFAULT_APP_ID;
+const RESOLVED_APP_ID = import.meta.env.VITE_ONESIGNAL_APP_ID?.trim() || DEFAULT_APP_ID;
 
 const apiService = OneSignalApiService.getInstance();
 const preferences = PreferencesService.getInstance();
@@ -244,9 +243,7 @@ export function useOneSignal(): UseOneSignalReturn {
     const handleIamClick = logIam('click');
 
     const handleNotificationClick = (e: NotificationClickEvent) => {
-      log.show(
-        `Notification click: ${e.notification.notificationId} ${e.notification.title ?? ''}`,
-      );
+      log.show(`Notif click: ${e.notification.notificationId} ${e.notification.title ?? ''}`);
 
       // uncomment to see the full event object
       // console.log('[OneSignal] click event: ', e);
@@ -254,9 +251,7 @@ export function useOneSignal(): UseOneSignalReturn {
 
     const handleForegroundWillDisplay = (e: NotificationWillDisplayEvent) => {
       const notification = e.getNotification();
-      log.show(
-        `Notification foregroundWillDisplay: ${notification.notificationId} ${notification.title ?? ''}`,
-      );
+      log.show(`Notif willDisplay: ${notification.notificationId} ${notification.title ?? ''}`);
 
       // uncomment to see the full event object
       // console.log('[OneSignal] will display event: ', e.getNotification());

@@ -33,7 +33,7 @@ const SmsSection: FC<SmsSectionProps> = ({
         sectionKey="sms"
       />
       <ActionButton type="button" onClick={() => setAddOpen(true)} data-testid="add_sms_button">
-        ADD SMS
+        Add SMS
       </ActionButton>
       <SingleInputModal
         open={addOpen}
