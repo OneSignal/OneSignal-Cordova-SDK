@@ -377,9 +377,13 @@ public class OneSignalPush extends CordovaPlugin
             OneSignal.initWithContext(this.cordova.getActivity(), appId);
 
             // add listeners
-            OneSignal.getInAppMessages().addLifecycleListener(this);
-            OneSignal.getInAppMessages().addClickListener(this);
             OneSignal.getNotifications().addForegroundLifecycleListener(this);
+            try {
+                OneSignal.getInAppMessages().addLifecycleListener(this);
+                OneSignal.getInAppMessages().addClickListener(this);
+            } catch (Throwable t) {
+                OneSignalInAppMessagingController.logModuleNotAvailable(t);
+            }
 
             CallbackHelper.callbackSuccessBoolean(callbackContext, true);
             return true;
@@ -753,7 +757,11 @@ public class OneSignalPush extends CordovaPlugin
         hasAddedNotificationClickListener = false;
         OneSignal.getNotifications().removeClickListener(this);
         OneSignal.getNotifications().removeForegroundLifecycleListener(this);
-        OneSignal.getInAppMessages().removeClickListener(this);
-        OneSignal.getInAppMessages().removeLifecycleListener(this);
+        try {
+            OneSignal.getInAppMessages().removeClickListener(this);
+            OneSignal.getInAppMessages().removeLifecycleListener(this);
+        } catch (Throwable t) {
+            OneSignalInAppMessagingController.logModuleNotAvailable(t);
+        }
     }
 }

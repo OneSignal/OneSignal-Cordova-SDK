@@ -1,6 +1,7 @@
 package com.onesignal.cordova;
 
 import com.onesignal.OneSignal;
+import com.onesignal.debug.internal.logging.Logging;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -12,6 +13,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class OneSignalInAppMessagingController {
+    private static final String IN_APP_MESSAGES_MODULE_NOT_AVAILABLE =
+            "OneSignal in-app messages module is not available. Add the in-app-messages dependency to use OneSignal.InAppMessages.";
+
+    static void logModuleNotAvailable(Throwable throwable) {
+        Logging.error(IN_APP_MESSAGES_MODULE_NOT_AVAILABLE, throwable);
+    }
 
     public static boolean addTriggers(JSONArray data) {
         try {
@@ -29,6 +36,9 @@ public class OneSignalInAppMessagingController {
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
+        } catch (Throwable t) {
+            logModuleNotAvailable(t);
+            return true;
         }
     }
 
@@ -46,17 +56,19 @@ public class OneSignalInAppMessagingController {
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
+        } catch (Throwable t) {
+            logModuleNotAvailable(t);
+            return true;
         }
     }
 
     public static boolean clearTriggers() {
         try {
             OneSignal.getInAppMessages().clearTriggers();
-            return true;
         } catch (Throwable t) {
-            t.printStackTrace();
-            return false;
+            logModuleNotAvailable(t);
         }
+        return true;
     }
 
     public static boolean setPaused(JSONArray data) {
@@ -66,11 +78,19 @@ public class OneSignalInAppMessagingController {
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
+        } catch (Throwable t) {
+            logModuleNotAvailable(t);
+            return true;
         }
     }
 
     public static boolean isPaused(CallbackContext callbackContext) {
-        boolean inAppMessagingPaused = OneSignal.getInAppMessages().getPaused();
+        boolean inAppMessagingPaused = false;
+        try {
+            inAppMessagingPaused = OneSignal.getInAppMessages().getPaused();
+        } catch (Throwable t) {
+            logModuleNotAvailable(t);
+        }
         CallbackHelper.callbackSuccessBoolean(callbackContext, inAppMessagingPaused);
         return true;
     }

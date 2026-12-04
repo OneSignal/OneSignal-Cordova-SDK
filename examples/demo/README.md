@@ -70,6 +70,7 @@ To start over, run `vp run clean`.
 ## Other demos
 
 - [`demo-no-location`](../demo-no-location): minimal app without the native location module
+- [`demo-no-iam`](../demo-no-iam): minimal app without the native in-app messages module
 
 ## Build Guide
 
