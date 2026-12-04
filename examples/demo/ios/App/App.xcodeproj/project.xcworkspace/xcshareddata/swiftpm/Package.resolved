@@ -1,5 +1,5 @@
 {
-  "originHash" : "a7224ade35b3d55d9abe12ee156e98e93c3068b6f3f836ac1926f5940870c10c",
+  "originHash" : "e75a7350e7c492bd151338671f0ed43dac7c1677096fa3f6a1771c24109ddb75",
   "pins" : [
     {
       "identity" : "capacitor-swift-pm",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/OneSignal/OneSignal-XCFramework.git",
       "state" : {
-        "revision" : "f49b88ed897d9eb884bd747b6a7c1fea40406692",
-        "version" : "5.8.1"
+        "revision" : "4428684af4c72d424bcd2aad6fd875fd32ff4aa3",
+        "version" : "5.9.0"
       }
     }
   ],
