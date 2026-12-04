@@ -55,6 +55,20 @@ export function removeListener<T>(
   }
 }
 
+/**
+ * Calls each listener with the event. Iterates over a snapshot so listeners can remove
+ * themselves, and isolates errors so one failing listener doesn't skip the rest.
+ */
+export function invokeListeners<T>(listeners: ((event: T) => void)[], event: T): void {
+  for (const listener of [...listeners]) {
+    try {
+      listener(event);
+    } catch (error) {
+      console.error('[OneSignal] Error in event listener:', error);
+    }
+  }
+}
+
 /** No-op function for cordova.exec error/success callbacks */
 export const noop = () => {};
 

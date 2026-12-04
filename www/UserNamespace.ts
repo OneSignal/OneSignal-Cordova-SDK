@@ -1,4 +1,5 @@
 import {
+  invokeListeners,
   isObjectSerializable,
   noop,
   isMissing,
@@ -24,15 +25,6 @@ export default class User {
 
   private _userStateObserverList: ((event: UserChangedState) => void)[] = [];
   private _hasRegisteredChangeListener = false;
-
-  private _processFunctionList(
-    array: ((event: UserChangedState) => void)[],
-    param: UserChangedState,
-  ): void {
-    for (let i = 0; i < array.length; i++) {
-      array[i](param);
-    }
-  }
 
   /**
    * Explicitly set a 2-character language code for the user.
@@ -208,7 +200,7 @@ export default class User {
     if (!this._hasRegisteredChangeListener) {
       this._hasRegisteredChangeListener = true;
       const userCallBackProcessor = (state: UserChangedState) => {
-        this._processFunctionList(this._userStateObserverList, state);
+        invokeListeners(this._userStateObserverList, state);
       };
       window.cordova.exec(userCallBackProcessor, noop, 'OneSignalPush', 'addUserStateObserver', []);
     }

@@ -1,4 +1,4 @@
-import { noop, removeListener } from './helpers';
+import { invokeListeners, noop, removeListener } from './helpers';
 
 // Represents the current user's push notification subscription state with OneSignal
 export interface PushSubscriptionState {
@@ -19,15 +19,6 @@ export default class PushSubscription {
 
   private _subscriptionObserverList: ((event: PushSubscriptionChangedState) => void)[] = [];
   private _hasRegisteredChangeListener = false;
-
-  private _processFunctionList(
-    array: ((event: PushSubscriptionChangedState) => void)[],
-    param: PushSubscriptionChangedState,
-  ): void {
-    for (let i = 0; i < array.length; i++) {
-      array[i](param);
-    }
-  }
 
   /**
    * Sets initial Push Subscription properties and adds observer for changes.
@@ -141,7 +132,7 @@ export default class PushSubscription {
     if (!this._hasRegisteredChangeListener) {
       this._hasRegisteredChangeListener = true;
       const subscriptionCallBackProcessor = (state: PushSubscriptionChangedState) => {
-        this._processFunctionList(this._subscriptionObserverList, state);
+        invokeListeners(this._subscriptionObserverList, state);
       };
       window.cordova.exec(
         subscriptionCallBackProcessor,

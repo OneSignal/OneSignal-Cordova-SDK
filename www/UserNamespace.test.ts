@@ -386,6 +386,37 @@ describe('User', () => {
       expect(handler3).toHaveBeenCalledTimes(1);
       expect(handler3).toHaveBeenCalledWith(USER_CHANGED_STATE);
     });
+    test('should not skip the next listener when a listener removes itself', () => {
+      const selfRemoving = vi.fn((): void => {
+        user.removeEventListener('change', selfRemoving);
+      });
+      const next = vi.fn();
+      user.addEventListener('change', selfRemoving);
+      user.addEventListener('change', next);
+
+      mockExec.mock.calls[0][0](USER_CHANGED_STATE);
+      expect(selfRemoving).toHaveBeenCalledTimes(1);
+      expect(next).toHaveBeenCalledTimes(1);
+
+      mockExec.mock.calls[0][0](USER_CHANGED_STATE);
+      expect(selfRemoving).toHaveBeenCalledTimes(1);
+      expect(next).toHaveBeenCalledTimes(2);
+    });
+
+    test('should call the remaining listeners when a listener throws', () => {
+      const error = new Error('listener failed');
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const next = vi.fn();
+      user.addEventListener('change', () => {
+        throw error;
+      });
+      user.addEventListener('change', next);
+
+      mockExec.mock.calls[0][0](USER_CHANGED_STATE);
+      expect(next).toHaveBeenCalledWith(USER_CHANGED_STATE);
+      expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] Error in event listener:', error);
+      consoleSpy.mockRestore();
+    });
   });
 
   describe('removeEventListener', () => {
