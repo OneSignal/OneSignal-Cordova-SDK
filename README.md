@@ -132,12 +132,16 @@ When using Xcode or Android Studio, launch the IDE from a terminal that has `ONE
 
 #### Disabling OneSignal In-App Messages
 
-If your app does not use in-app messages, you can exclude the native OneSignal in-app messages module, including its web view, from Android and iOS builds. Set `ONESIGNAL_DISABLE_IN_APP_MESSAGES=true` the same way as `ONESIGNAL_DISABLE_LOCATION` above: before installing the plugin or syncing native platforms, and for the actual Xcode build when using Swift Package Manager. Both flags can be set together.
+If your app does not use in-app messages, you can exclude the native OneSignal in-app messages module, including its web view, from Android and iOS builds. Set `ONESIGNAL_DISABLE_IN_APP_MESSAGES=true` the same way as `ONESIGNAL_DISABLE_LOCATION` above: before installing the plugin or syncing native platforms, and for the actual Xcode and Gradle builds, since both read it at build time. Both flags can be set together.
 
 ```bash
 ONESIGNAL_DISABLE_IN_APP_MESSAGES=true npx cap sync ios
 ONESIGNAL_DISABLE_IN_APP_MESSAGES=true npx cap sync android
+ONESIGNAL_DISABLE_IN_APP_MESSAGES=true npx cap run ios --no-sync
+ONESIGNAL_DISABLE_IN_APP_MESSAGES=true npx cap run android --no-sync
 ```
+
+If the flag is missing when Gradle builds, Android silently includes the in-app messages module again.
 
 With the in-app messages module disabled, calls to `OneSignal.InAppMessages` are ignored, no in-app messages are shown, and `OneSignal.InAppMessages.getPaused()` resolves `false`. Changing the setting in an existing project requires re-resolving native dependencies, as described above.
 

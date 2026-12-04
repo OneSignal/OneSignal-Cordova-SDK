@@ -13,11 +13,18 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class OneSignalInAppMessagingController {
-    private static final String IN_APP_MESSAGES_MODULE_NOT_AVAILABLE =
-            "OneSignal in-app messages module is not available. Add the in-app-messages dependency to use OneSignal.InAppMessages.";
+    private static final String IN_APP_MESSAGES_CALL_FAILED =
+            "OneSignal.InAppMessages call failed. The in-app-messages module may be excluded "
+                    + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES), or OneSignal may not be initialized.";
 
-    static void logModuleNotAvailable(Throwable throwable) {
-        Logging.error(IN_APP_MESSAGES_MODULE_NOT_AVAILABLE, throwable);
+    static void logCallFailed(Throwable throwable) {
+        Logging.error(IN_APP_MESSAGES_CALL_FAILED, throwable);
+    }
+
+    static void logListenersUnavailable(Throwable throwable) {
+        Logging.debug(
+                "OneSignal in-app message listeners unavailable, the module may be excluded: " + throwable.getMessage(),
+                null);
     }
 
     public static boolean addTriggers(JSONArray data) {
@@ -37,7 +44,7 @@ public class OneSignalInAppMessagingController {
             e.printStackTrace();
             return false;
         } catch (Throwable t) {
-            logModuleNotAvailable(t);
+            logCallFailed(t);
             return true;
         }
     }
@@ -57,7 +64,7 @@ public class OneSignalInAppMessagingController {
             e.printStackTrace();
             return false;
         } catch (Throwable t) {
-            logModuleNotAvailable(t);
+            logCallFailed(t);
             return true;
         }
     }
@@ -66,7 +73,7 @@ public class OneSignalInAppMessagingController {
         try {
             OneSignal.getInAppMessages().clearTriggers();
         } catch (Throwable t) {
-            logModuleNotAvailable(t);
+            logCallFailed(t);
         }
         return true;
     }
@@ -79,7 +86,7 @@ public class OneSignalInAppMessagingController {
             e.printStackTrace();
             return false;
         } catch (Throwable t) {
-            logModuleNotAvailable(t);
+            logCallFailed(t);
             return true;
         }
     }
@@ -89,7 +96,7 @@ public class OneSignalInAppMessagingController {
         try {
             inAppMessagingPaused = OneSignal.getInAppMessages().getPaused();
         } catch (Throwable t) {
-            logModuleNotAvailable(t);
+            logCallFailed(t);
         }
         CallbackHelper.callbackSuccessBoolean(callbackContext, inAppMessagingPaused);
         return true;

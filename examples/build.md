@@ -58,11 +58,11 @@ vp run android
 
 The demo setup script packs the local Cordova plugin, installs the app dependencies, creates native platforms if needed, and runs Capacitor sync with `ONESIGNAL_DISABLE_LOCATION=true` in the environment. Its normal app flow initializes OneSignal and requests push permission without calling `OneSignal.Location`; the explicit location test button confirms those calls resolve safely when the native location module is absent.
 
+The main demo validates Swift Package Manager on iOS. `examples/setup.sh` packs the local Cordova plugin, syncs Capacitor, and prepares the generated Cordova plugin package that `CapApp-SPM` references. `examples/demo-no-location` validates the SPM dependency split because `ONESIGNAL_DISABLE_LOCATION` is evaluated by `Package.swift`.
+
 ### No-IAM Demo
 
 `examples/demo-no-iam/` is the same minimal app built with `ONESIGNAL_DISABLE_IN_APP_MESSAGES=true`. Its normal app flow never calls `OneSignal.InAppMessages`; the explicit test button confirms trigger and pause calls resolve safely when the native in-app messages module is absent.
-
-The main demo validates Swift Package Manager on iOS. `examples/setup.sh` packs the local Cordova plugin, syncs Capacitor, and prepares the generated Cordova plugin package that `CapApp-SPM` references. `examples/demo-no-location` validates the SPM dependency split because `ONESIGNAL_DISABLE_LOCATION` is evaluated by `Package.swift`.
 
 ### vite-plus / vp toolchain
 
