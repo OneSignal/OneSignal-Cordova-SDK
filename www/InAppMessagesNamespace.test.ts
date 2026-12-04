@@ -66,6 +66,51 @@ describe('InAppMessages', () => {
       expect(mockListener).toHaveBeenCalledWith(data);
     });
 
+    describe.each([
+      ['click', 'setInAppMessageClickHandler', messageData.click],
+      ['willDisplay', 'setOnWillDisplayInAppMessageHandler', messageData.willDisplay],
+      ['didDisplay', 'setOnDidDisplayInAppMessageHandler', messageData.didDisplay],
+      ['willDismiss', 'setOnWillDismissInAppMessageHandler', messageData.willDismiss],
+      ['didDismiss', 'setOnDidDismissInAppMessageHandler', messageData.didDismiss],
+    ] as const)('%s dispatch', (eventType, methodName, data) => {
+      const fire = () => {
+        const callback = mockExec.mock.calls.find((call) => call[3] === methodName)?.[0];
+        callback(data);
+      };
+
+      test('should not skip the next listener when a listener removes itself', () => {
+        const selfRemoving = vi.fn((): void => {
+          inAppMessages.removeEventListener(eventType, selfRemoving);
+        });
+        const next = vi.fn();
+        inAppMessages.addEventListener(eventType, selfRemoving);
+        inAppMessages.addEventListener(eventType, next);
+
+        fire();
+        expect(selfRemoving).toHaveBeenCalledTimes(1);
+        expect(next).toHaveBeenCalledTimes(1);
+
+        fire();
+        expect(selfRemoving).toHaveBeenCalledTimes(1);
+        expect(next).toHaveBeenCalledTimes(2);
+      });
+
+      test('should call the remaining listeners when a listener throws', () => {
+        const error = new Error('listener failed');
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const next = vi.fn();
+        inAppMessages.addEventListener(eventType, () => {
+          throw error;
+        });
+        inAppMessages.addEventListener(eventType, next);
+
+        fire();
+        expect(next).toHaveBeenCalledWith(data);
+        expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] Error in event listener:', error);
+        consoleSpy.mockRestore();
+      });
+    });
+
     test('should not add listener for unknown event type', () => {
       const mockListener = vi.fn();
       // @ts-expect-error - we want to test the addition of an unknown event type
