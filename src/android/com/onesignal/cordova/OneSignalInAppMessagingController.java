@@ -92,7 +92,7 @@ public class OneSignalInAppMessagingController {
     }
 
     public static boolean isPaused(CallbackContext callbackContext) {
-        boolean inAppMessagingPaused = false;
+        boolean inAppMessagingPaused = true;
         try {
             inAppMessagingPaused = OneSignal.getInAppMessages().getPaused();
         } catch (Throwable t) {
