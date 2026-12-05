@@ -97,9 +97,8 @@ public class OneSignalInAppMessagingController {
     }
 
     public static boolean isPaused(CallbackContext callbackContext) {
-        // Excluded module means no in-app messages can show, matching the iOS SDK stub.
         boolean inAppMessagingPaused =
-                warnIfExcluded() || OneSignal.getInAppMessages().getPaused();
+                !warnIfExcluded() && OneSignal.getInAppMessages().getPaused();
         CallbackHelper.callbackSuccessBoolean(callbackContext, inAppMessagingPaused);
         return true;
     }

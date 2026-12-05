@@ -143,7 +143,7 @@ ONESIGNAL_DISABLE_IN_APP_MESSAGES=true npx cap run android --no-sync
 
 If the flag is missing when Gradle builds, Android silently includes the in-app messages module again.
 
-With the in-app messages module disabled, calls to `OneSignal.InAppMessages` are ignored, no in-app messages are shown, and `OneSignal.InAppMessages.getPaused()` resolves `true`. Changing the setting in an existing project requires re-resolving native dependencies, as described above.
+With the in-app messages module disabled, calls to `OneSignal.InAppMessages` are ignored, no in-app messages are shown, and `OneSignal.InAppMessages.getPaused()` resolves `false`. Changing the setting in an existing project requires re-resolving native dependencies, as described above.
 
 #### Change Log
 

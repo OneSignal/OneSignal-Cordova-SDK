@@ -27,4 +27,4 @@ If you run `vpx cap sync`, Xcode, `xcodebuild`, Android Studio, or `./gradlew` m
 
 ## App Code
 
-`src/App.tsx` initializes OneSignal, requests notification permission, and sends a test notification without calling the `OneSignal.InAppMessages` namespace during normal app flow. The optional test button calls the trigger and pause APIs to confirm the no-IAM bridge resolves safely; `getPaused()` resolves `true`.
+`src/App.tsx` initializes OneSignal, requests notification permission, and sends a test notification without calling the `OneSignal.InAppMessages` namespace during normal app flow. The optional test button calls the trigger and pause APIs to confirm the no-IAM bridge resolves safely; `getPaused()` resolves `false`.
