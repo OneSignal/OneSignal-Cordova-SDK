@@ -13,28 +13,37 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class OneSignalInAppMessagingController {
-    private static final String IN_APP_MESSAGES_CALL_FAILED =
-            "OneSignal.InAppMessages call failed. The in-app-messages module may be excluded "
-                    + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES), or OneSignal may not be initialized.";
+    private static final String IN_APP_MESSAGES_EXCLUDED = "OneSignal.InAppMessages call ignored: the "
+            + "in-app-messages module is excluded (ONESIGNAL_DISABLE_IN_APP_MESSAGES).";
+
+    // The SDK loads its modules by this class name, so it is stable and kept by R8.
+    private static final boolean IN_APP_MESSAGES_AVAILABLE =
+            isClassAvailable("com.onesignal.inAppMessages.InAppMessagesModule");
 
     private interface InAppMessagesCall<T> {
         T run();
     }
 
-    static void logListenersUnavailable(Throwable throwable) {
-        Logging.debug(
-                "OneSignal in-app message listeners unavailable, the module may be excluded: " + throwable.getMessage(),
-                null);
+    private static boolean isClassAvailable(String className) {
+        try {
+            Class.forName(className);
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
     }
 
-    // Without the in-app-messages module, OneSignal.getInAppMessages() throws on every call.
+    static boolean isAvailable() {
+        return IN_APP_MESSAGES_AVAILABLE;
+    }
+
+    // Only a missing module falls back; other SDK errors, like calling before init, still surface.
     private static <T> T withInAppMessages(T fallback, InAppMessagesCall<T> call) {
-        try {
-            return call.run();
-        } catch (Throwable t) {
-            Logging.error(IN_APP_MESSAGES_CALL_FAILED, t);
+        if (!IN_APP_MESSAGES_AVAILABLE) {
+            Logging.warn(IN_APP_MESSAGES_EXCLUDED, null);
             return fallback;
         }
+        return call.run();
     }
 
     public static boolean addTriggers(JSONArray data) {
