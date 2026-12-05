@@ -17,8 +17,8 @@ public class OneSignalInAppMessagingController {
             "OneSignal.InAppMessages call failed. The in-app-messages module may be excluded "
                     + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES), or OneSignal may not be initialized.";
 
-    static void logCallFailed(Throwable throwable) {
-        Logging.error(IN_APP_MESSAGES_CALL_FAILED, throwable);
+    private interface InAppMessagesCall<T> {
+        T run();
     }
 
     static void logListenersUnavailable(Throwable throwable) {
@@ -27,77 +27,85 @@ public class OneSignalInAppMessagingController {
                 null);
     }
 
+    // Without the in-app-messages module, OneSignal.getInAppMessages() throws on every call.
+    private static <T> T withInAppMessages(T fallback, InAppMessagesCall<T> call) {
+        try {
+            return call.run();
+        } catch (Throwable t) {
+            Logging.error(IN_APP_MESSAGES_CALL_FAILED, t);
+            return fallback;
+        }
+    }
+
     public static boolean addTriggers(JSONArray data) {
+        Map<String, String> triggers = new HashMap<>();
         try {
             JSONObject triggersObject = data.getJSONObject(0);
-            Map<String, String> triggers = new HashMap<>();
             Iterator<String> keys = triggersObject.keys();
 
             while (keys.hasNext()) {
                 String key = keys.next();
                 triggers.put(key, (String) triggersObject.get(key));
             }
-
-            OneSignal.getInAppMessages().addTriggers(triggers);
-            return true;
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
-        } catch (Throwable t) {
-            logCallFailed(t);
-            return true;
         }
+
+        withInAppMessages(null, () -> {
+            OneSignal.getInAppMessages().addTriggers(triggers);
+            return null;
+        });
+        return true;
     }
 
     public static boolean removeTriggers(JSONArray data) {
+        List<String> triggerKeys = new ArrayList<>();
         try {
             JSONArray triggerKeysArray = data.getJSONArray(0);
-            List<String> triggerKeys = new ArrayList<>();
 
             for (int i = 0; i < triggerKeysArray.length(); i++) {
                 triggerKeys.add(triggerKeysArray.getString(i));
             }
-
-            OneSignal.getInAppMessages().removeTriggers(triggerKeys);
-            return true;
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
-        } catch (Throwable t) {
-            logCallFailed(t);
-            return true;
         }
+
+        withInAppMessages(null, () -> {
+            OneSignal.getInAppMessages().removeTriggers(triggerKeys);
+            return null;
+        });
+        return true;
     }
 
     public static boolean clearTriggers() {
-        try {
+        withInAppMessages(null, () -> {
             OneSignal.getInAppMessages().clearTriggers();
-        } catch (Throwable t) {
-            logCallFailed(t);
-        }
+            return null;
+        });
         return true;
     }
 
     public static boolean setPaused(JSONArray data) {
+        boolean pause;
         try {
-            OneSignal.getInAppMessages().setPaused(data.getBoolean(0));
-            return true;
+            pause = data.getBoolean(0);
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
-        } catch (Throwable t) {
-            logCallFailed(t);
-            return true;
         }
+
+        withInAppMessages(null, () -> {
+            OneSignal.getInAppMessages().setPaused(pause);
+            return null;
+        });
+        return true;
     }
 
     public static boolean isPaused(CallbackContext callbackContext) {
-        boolean inAppMessagingPaused = true;
-        try {
-            inAppMessagingPaused = OneSignal.getInAppMessages().getPaused();
-        } catch (Throwable t) {
-            logCallFailed(t);
-        }
+        boolean inAppMessagingPaused =
+                withInAppMessages(true, () -> OneSignal.getInAppMessages().getPaused());
         CallbackHelper.callbackSuccessBoolean(callbackContext, inAppMessagingPaused);
         return true;
     }
