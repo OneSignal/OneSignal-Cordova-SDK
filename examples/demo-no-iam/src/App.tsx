@@ -142,8 +142,8 @@ export default function App() {
       oneSignal.InAppMessages.addTrigger('demo_trigger', 'no_iam');
       oneSignal.InAppMessages.removeTrigger('demo_trigger');
       oneSignal.InAppMessages.clearTriggers();
-      // Pause first so only an excluded module reports false; a linked module would report true.
-      oneSignal.InAppMessages.setPaused(true);
+      // Unpause first so only an excluded module reports true; a linked module would report false.
+      oneSignal.InAppMessages.setPaused(false);
       const paused = await oneSignal.InAppMessages.getPaused();
       setIamTestResult(`InAppMessages.getPaused() resolved ${String(paused)}`);
     } catch (error) {

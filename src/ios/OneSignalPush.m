@@ -644,9 +644,7 @@ static BOOL inAppMessagesAvailable(void) {
 }
 
 - (void)isPaused:(CDVInvokedUrlCommand *)command {
-  // The SDK stub reports paused when the module is missing; the app never
-  // paused it.
-  bool paused = inAppMessagesAvailable() && [OneSignal.InAppMessages paused];
+  bool paused = [OneSignal.InAppMessages paused];
   successCallbackBoolean(command.callbackId, paused);
 }
 
