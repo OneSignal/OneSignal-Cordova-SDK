@@ -59,18 +59,6 @@ describe('Notifications', () => {
     });
   });
 
-  test('deprecated getPermissionAsync delegates to getPermission', async () => {
-    mockExec.mockImplementation((resolve) => resolve(true));
-
-    await expect(notifications.getPermissionAsync()).resolves.toBe(true);
-    expect(window.cordova.exec).toHaveBeenCalledWith(
-      expect.any(Function),
-      expect.any(Function),
-      'OneSignalPush',
-      'getPermissionInternal',
-    );
-  });
-
   describe('permissionNative', () => {
     test('should return a Promise and call cordova.exec for permissionNative', () => {
       mockExec.mockImplementation((resolve) => {

@@ -49,21 +49,6 @@ export default class PushSubscription {
     });
   }
 
-  /** @deprecated Use {@link getId} instead. */
-  getIdAsync(): Promise<string | null> {
-    return this.getId();
-  }
-
-  /** @deprecated Use {@link getToken} instead. */
-  getTokenAsync(): Promise<string | null> {
-    return this.getToken();
-  }
-
-  /** @deprecated Use {@link getOptedIn} instead. */
-  getOptedInAsync(): Promise<boolean> {
-    return this.getOptedIn();
-  }
-
   /**
    * Add a callback that fires when the OneSignal push subscription state changes.
    * The native bridge subscription is registered once per namespace instance;

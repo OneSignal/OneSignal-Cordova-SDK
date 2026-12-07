@@ -14,9 +14,9 @@ The following deprecated APIs were removed in 6.0.0. Use the replacement listed 
 
 ## Renamed APIs
 
-The promise-based getters dropped their `Async` suffix. The old names still work in 6.x but are deprecated and will be removed in a future major release.
+The promise-based getters dropped their `Async` suffix.
 
-| **Deprecated**                                      | **Use instead**                                |
+| **Old name**                                        | **Use instead**                                |
 | --------------------------------------------------- | ---------------------------------------------- |
 | `OneSignal.User.pushSubscription.getIdAsync()`      | `OneSignal.User.pushSubscription.getId()`      |
 | `OneSignal.User.pushSubscription.getTokenAsync()`   | `OneSignal.User.pushSubscription.getToken()`   |

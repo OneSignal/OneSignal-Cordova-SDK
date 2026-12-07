@@ -61,22 +61,6 @@ describe('PushSubscription', () => {
     });
   });
 
-  test.each([
-    ['getIdAsync', 'getPushSubscriptionId', SUB_ID],
-    ['getTokenAsync', 'getPushSubscriptionToken', SUB_TOKEN],
-    ['getOptedInAsync', 'getPushSubscriptionOptedIn', true],
-  ] as const)('deprecated %s delegates to %s', async (method, action, value) => {
-    mockExec.mockImplementation((resolve) => resolve(value));
-
-    await expect(pushSubscription[method]()).resolves.toBe(value);
-    expect(window.cordova.exec).toHaveBeenCalledWith(
-      expect.any(Function),
-      expect.any(Function),
-      'OneSignalPush',
-      action,
-    );
-  });
-
   describe('getToken', () => {
     test('should return a Promise and call cordova.exec', () => {
       mockExec.mockImplementation((resolve) => {

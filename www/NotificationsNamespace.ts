@@ -33,11 +33,6 @@ export default class Notifications {
     });
   }
 
-  /** @deprecated Use {@link getPermission} instead. */
-  getPermissionAsync(): Promise<boolean> {
-    return this.getPermission();
-  }
-
   /** iOS Only.
    * Returns the enum for the native permission of the device. It will be one of:
    * OSNotificationPermissionNotDetermined,
