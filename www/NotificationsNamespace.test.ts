@@ -306,6 +306,7 @@ describe('Notifications', () => {
     });
 
     test('should still proceed when a foreground listener throws', () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       notifications.addEventListener('foregroundWillDisplay', () => {
         throw new Error('listener failed');
       });
@@ -321,9 +322,15 @@ describe('Notifications', () => {
         'proceedWithWillDisplay',
         [notificationData.notificationId],
       );
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[OneSignal] Error in event listener:',
+        expect.any(Error),
+      );
+      consoleSpy.mockRestore();
     });
 
     test('should not proceed when a foreground listener prevents display and then throws', () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       notifications.addEventListener('foregroundWillDisplay', (event) => {
         event.preventDefault();
         throw new Error('listener failed');
@@ -339,6 +346,11 @@ describe('Notifications', () => {
         'proceedWithWillDisplay',
         expect.anything(),
       );
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[OneSignal] Error in event listener:',
+        expect.any(Error),
+      );
+      consoleSpy.mockRestore();
     });
 
     describe.each([
