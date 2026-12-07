@@ -1,5 +1,8 @@
 package com.onesignal.cordova;
 
+import com.onesignal.debug.internal.logging.Logging;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.json.JSONObject;
 
 public class OneSignalUtils {
@@ -11,6 +14,18 @@ public class OneSignalUtils {
         } catch (ClassNotFoundException e) {
             return false;
         }
+    }
+
+    private static final Set<String> warnedExcludedModules = ConcurrentHashMap.newKeySet();
+
+    // Warns once per module so apps polling a getter don't flood logcat.
+    static boolean usable(boolean available, String namespace, String envFlag) {
+        if (!available && warnedExcludedModules.add(namespace)) {
+            Logging.warn(
+                    namespace + " calls are ignored: the module is excluded from this build (" + envFlag + ").",
+                    null);
+        }
+        return available;
     }
 
     /** Helper method to return null if string is empty **/

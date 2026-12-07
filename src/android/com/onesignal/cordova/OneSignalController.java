@@ -17,6 +17,10 @@ public class OneSignalController {
     private static final boolean LOCATION_AVAILABLE =
             OneSignalUtils.moduleAvailable("com.onesignal.location.LocationModule");
 
+    private static boolean locationUsable() {
+        return OneSignalUtils.usable(LOCATION_AVAILABLE, "OneSignal.Location", "ONESIGNAL_DISABLE_LOCATION");
+    }
+
     /**
      * Misc
      */
@@ -297,21 +301,21 @@ public class OneSignalController {
      * Location
      */
     public static boolean requestLocationPermission() {
-        if (LOCATION_AVAILABLE) OneSignal.getLocation().requestPermission(Continue.none());
+        if (locationUsable()) OneSignal.getLocation().requestPermission(Continue.none());
         return true;
     }
 
     public static void setLocationShared(JSONArray data) {
         try {
             boolean shared = data.getBoolean(0);
-            if (LOCATION_AVAILABLE) OneSignal.getLocation().setShared(shared);
+            if (locationUsable()) OneSignal.getLocation().setShared(shared);
         } catch (JSONException e) {
             e.printStackTrace();
         }
     }
 
     public static boolean isLocationShared(CallbackContext callbackContext) {
-        boolean isShared = LOCATION_AVAILABLE && OneSignal.getLocation().isShared();
+        boolean isShared = locationUsable() && OneSignal.getLocation().isShared();
         CallbackHelper.callbackSuccessBoolean(callbackContext, isShared);
         return true;
     }
