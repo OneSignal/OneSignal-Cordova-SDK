@@ -22,8 +22,7 @@ public class OneSignalUtils {
     static boolean usable(boolean available, String namespace, String envFlag) {
         if (!available && warnedExcludedModules.add(namespace)) {
             Logging.warn(
-                    namespace + " calls are ignored: the module is excluded from this build (" + envFlag + ").",
-                    null);
+                    namespace + " calls are ignored: the module is excluded from this build (" + envFlag + ").", null);
         }
         return available;
     }
