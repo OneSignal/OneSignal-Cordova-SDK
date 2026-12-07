@@ -25,6 +25,8 @@ The promise-based getters dropped their `Async` suffix.
 
 # Cordova v5.0.0 Migration Guide
 
+> **Note:** The examples below use the 6.0.0 method names. On 5.x, use the `Async` names instead (for example, `getIdAsync()` instead of `getId()`).
+
 #### ⚠️ Migration Advisory for current OneSignal customers
 
 Our new [user-centric APIs and v5.x.x SDKs](https://onesignal.com/blog/unify-your-users-across-channels-and-devices/) offer an improved user and data management experience. However, they may not be at 1:1 feature parity with our previous versions yet.
