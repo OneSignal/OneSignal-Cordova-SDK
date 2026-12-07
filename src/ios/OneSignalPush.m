@@ -368,8 +368,12 @@ static BOOL inAppMessagesAvailable(void) {
     initDone = true;
   }
 
-  _notificationWillDisplayCache = [NSMutableDictionary new];
-  _preventDefaultCache = [NSMutableDictionary new];
+  // Created once: a repeat init without an app id must not drop a pending
+  // foreground notification.
+  if (_notificationWillDisplayCache == nil) {
+    _notificationWillDisplayCache = [NSMutableDictionary new];
+    _preventDefaultCache = [NSMutableDictionary new];
+  }
 
   pluginCommandDelegate = self.commandDelegate;
 
