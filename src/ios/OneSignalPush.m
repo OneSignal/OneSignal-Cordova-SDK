@@ -136,7 +136,7 @@ NSString *getStringOrNSNull(NSString *string) {
 
 /** A JS null arrives as NSNull, which is not nil and answers no NSString
  *  selector. Collapse it to nil so arguments can be nil-checked. **/
-NSString *_Nullable stringArgumentOrNil(id argument) {
+static NSString *_Nullable stringArgumentOrNil(id argument) {
   return [argument isKindOfClass:[NSString class]] ? (NSString *)argument : nil;
 }
 
@@ -363,9 +363,9 @@ static BOOL inAppMessagesAvailable(void) {
     appId = nil;
   }
 
-  // Latch only once an app id is present. Without one native waits for setAppId
-  // and never starts, so latching would turn a later init with a real app id
-  // into the no-op branch above.
+  // Latch only once an app id is present. With nothing cached, native waits for
+  // setAppId and never starts, so latching would turn a later init with a real
+  // app id into the no-op branch above.
   if (appId != nil) {
     initDone = true;
   }
