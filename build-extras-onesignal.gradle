@@ -13,12 +13,18 @@ def isOneSignalEnvFlagEnabled(String envName) {
 
 def oneSignalVersion = '5.11.0'
 def oneSignalDisableLocation = isOneSignalEnvFlagEnabled('ONESIGNAL_DISABLE_LOCATION')
+def oneSignalDisableInAppMessages = isOneSignalEnvFlagEnabled('ONESIGNAL_DISABLE_IN_APP_MESSAGES')
 
 dependencies {
-   if (oneSignalDisableLocation) {
+   if (oneSignalDisableLocation || oneSignalDisableInAppMessages) {
       implementation "com.onesignal:core:$oneSignalVersion"
       implementation "com.onesignal:notifications:$oneSignalVersion"
-      implementation "com.onesignal:in-app-messages:$oneSignalVersion"
+      if (!oneSignalDisableInAppMessages) {
+         implementation "com.onesignal:in-app-messages:$oneSignalVersion"
+      }
+      if (!oneSignalDisableLocation) {
+         implementation "com.onesignal:location:$oneSignalVersion"
+      }
    } else {
       implementation "com.onesignal:OneSignal:$oneSignalVersion"
    }

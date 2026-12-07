@@ -9,12 +9,16 @@ func oneSignalEnvFlag(_ name: String) -> Bool {
 }
 
 let oneSignalDisableLocation = oneSignalEnvFlag("ONESIGNAL_DISABLE_LOCATION")
+let oneSignalDisableInAppMessages = oneSignalEnvFlag("ONESIGNAL_DISABLE_IN_APP_MESSAGES")
 
 var oneSignalDependencies: [Target.Dependency] = [
     .product(name: "Cordova", package: "cordova-ios"),
     .product(name: "OneSignalFramework", package: "OneSignal-XCFramework"),
-    .product(name: "OneSignalInAppMessages", package: "OneSignal-XCFramework"),
 ]
+
+if !oneSignalDisableInAppMessages {
+    oneSignalDependencies.append(.product(name: "OneSignalInAppMessages", package: "OneSignal-XCFramework"))
+}
 
 if !oneSignalDisableLocation {
     oneSignalDependencies.append(.product(name: "OneSignalLocation", package: "OneSignal-XCFramework"))

@@ -193,6 +193,12 @@ static Class delegateClass = nil;
 
 @end
 
+// OneSignalFramework looks up this class name to find the module. Without it,
+// every OneSignal.InAppMessages access logs a "not found" warning.
+static BOOL inAppMessagesAvailable(void) {
+  return NSClassFromString(@"OneSignalInAppMessages") != nil;
+}
+
 @implementation OneSignalPush
 
 - (void)onNotificationPermissionDidChange:(BOOL)permission {
@@ -356,7 +362,9 @@ static Class delegateClass = nil;
 
   // Automatically add this listener as each lifecycle is registered by the
   // developer separately
-  [OneSignal.InAppMessages addLifecycleListener:self];
+  if (inAppMessagesAvailable()) {
+    [OneSignal.InAppMessages addLifecycleListener:self];
+  }
 
   if (actionNotification)
     processNotificationClicked(actionNotification);

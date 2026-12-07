@@ -46,7 +46,7 @@ patch_ios_apns_capability() {
   local entitlements_file="$app_dir/App.entitlements"
 
   case "$DEMO_NAME" in
-    demo-no-location)
+    demo-no-location | demo-no-iam)
       ;;
     *)
       return
