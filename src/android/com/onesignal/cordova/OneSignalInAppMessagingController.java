@@ -12,6 +12,16 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class OneSignalInAppMessagingController {
+    private static final boolean AVAILABLE =
+            OneSignalUtils.moduleAvailable("com.onesignal.inAppMessages.InAppMessagesModule");
+
+    static boolean isAvailable() {
+        return AVAILABLE;
+    }
+
+    private static boolean usable() {
+        return OneSignalUtils.usable(AVAILABLE, "OneSignal.InAppMessages", "ONESIGNAL_DISABLE_IN_APP_MESSAGES");
+    }
 
     public static boolean addTriggers(JSONArray data) {
         try {
@@ -24,7 +34,7 @@ public class OneSignalInAppMessagingController {
                 triggers.put(key, (String) triggersObject.get(key));
             }
 
-            OneSignal.getInAppMessages().addTriggers(triggers);
+            if (usable()) OneSignal.getInAppMessages().addTriggers(triggers);
             return true;
         } catch (JSONException e) {
             e.printStackTrace();
@@ -41,7 +51,7 @@ public class OneSignalInAppMessagingController {
                 triggerKeys.add(triggerKeysArray.getString(i));
             }
 
-            OneSignal.getInAppMessages().removeTriggers(triggerKeys);
+            if (usable()) OneSignal.getInAppMessages().removeTriggers(triggerKeys);
             return true;
         } catch (JSONException e) {
             e.printStackTrace();
@@ -51,7 +61,7 @@ public class OneSignalInAppMessagingController {
 
     public static boolean clearTriggers() {
         try {
-            OneSignal.getInAppMessages().clearTriggers();
+            if (usable()) OneSignal.getInAppMessages().clearTriggers();
             return true;
         } catch (Throwable t) {
             t.printStackTrace();
@@ -61,7 +71,8 @@ public class OneSignalInAppMessagingController {
 
     public static boolean setPaused(JSONArray data) {
         try {
-            OneSignal.getInAppMessages().setPaused(data.getBoolean(0));
+            boolean pause = data.getBoolean(0);
+            if (usable()) OneSignal.getInAppMessages().setPaused(pause);
             return true;
         } catch (JSONException e) {
             e.printStackTrace();
@@ -70,7 +81,8 @@ public class OneSignalInAppMessagingController {
     }
 
     public static boolean isPaused(CallbackContext callbackContext) {
-        boolean inAppMessagingPaused = OneSignal.getInAppMessages().getPaused();
+        // Excluded module means no in-app messages can show, matching the iOS SDK stub.
+        boolean inAppMessagingPaused = !usable() || OneSignal.getInAppMessages().getPaused();
         CallbackHelper.callbackSuccessBoolean(callbackContext, inAppMessagingPaused);
         return true;
     }
