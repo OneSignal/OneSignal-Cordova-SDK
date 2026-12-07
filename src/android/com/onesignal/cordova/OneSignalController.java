@@ -3,7 +3,6 @@ package com.onesignal.cordova;
 import com.onesignal.Continue;
 import com.onesignal.OneSignal;
 import com.onesignal.debug.LogLevel;
-import com.onesignal.debug.internal.logging.Logging;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -15,12 +14,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class OneSignalController {
-    private static final String LOCATION_MODULE_NOT_AVAILABLE =
-            "OneSignal location module is not available. Add the location dependency to use OneSignal.Location.";
-
-    private static void logLocationModuleNotAvailable(Throwable throwable) {
-        Logging.error(LOCATION_MODULE_NOT_AVAILABLE, throwable);
-    }
+    private static final boolean LOCATION_AVAILABLE =
+            OneSignalUtils.moduleAvailable("com.onesignal.location.LocationModule");
 
     /**
      * Misc
@@ -302,31 +297,21 @@ public class OneSignalController {
      * Location
      */
     public static boolean requestLocationPermission() {
-        try {
-            OneSignal.getLocation().requestPermission(Continue.none());
-        } catch (Throwable t) {
-            logLocationModuleNotAvailable(t);
-        }
+        if (LOCATION_AVAILABLE) OneSignal.getLocation().requestPermission(Continue.none());
         return true;
     }
 
     public static void setLocationShared(JSONArray data) {
         try {
-            OneSignal.getLocation().setShared(data.getBoolean(0));
+            boolean shared = data.getBoolean(0);
+            if (LOCATION_AVAILABLE) OneSignal.getLocation().setShared(shared);
         } catch (JSONException e) {
             e.printStackTrace();
-        } catch (Throwable t) {
-            logLocationModuleNotAvailable(t);
         }
     }
 
     public static boolean isLocationShared(CallbackContext callbackContext) {
-        boolean isShared = false;
-        try {
-            isShared = OneSignal.getLocation().isShared();
-        } catch (Throwable t) {
-            logLocationModuleNotAvailable(t);
-        }
+        boolean isShared = LOCATION_AVAILABLE && OneSignal.getLocation().isShared();
         CallbackHelper.callbackSuccessBoolean(callbackContext, isShared);
         return true;
     }
