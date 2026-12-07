@@ -306,6 +306,7 @@ describe('Notifications', () => {
     });
 
     test('should still proceed when a foreground listener throws', () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       notifications.addEventListener('foregroundWillDisplay', () => {
         throw new Error('listener failed');
       });
@@ -313,7 +314,7 @@ describe('Notifications', () => {
       const foregroundCallback = mockExec.mock.calls[0][0];
       const notificationData = mockNotification();
 
-      expect(() => foregroundCallback(notificationData)).toThrow('listener failed');
+      foregroundCallback(notificationData);
       expect(window.cordova.exec).toHaveBeenCalledWith(
         expect.any(Function),
         expect.any(Function),
@@ -321,9 +322,15 @@ describe('Notifications', () => {
         'proceedWithWillDisplay',
         [notificationData.notificationId],
       );
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[OneSignal] Error in event listener:',
+        expect.any(Error),
+      );
+      consoleSpy.mockRestore();
     });
 
     test('should not proceed when a foreground listener prevents display and then throws', () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
       notifications.addEventListener('foregroundWillDisplay', (event) => {
         event.preventDefault();
         throw new Error('listener failed');
@@ -331,7 +338,7 @@ describe('Notifications', () => {
 
       const foregroundCallback = mockExec.mock.calls[0][0];
 
-      expect(() => foregroundCallback(mockNotification())).toThrow('listener failed');
+      foregroundCallback(mockNotification());
       expect(window.cordova.exec).not.toHaveBeenCalledWith(
         expect.any(Function),
         expect.any(Function),
@@ -339,6 +346,54 @@ describe('Notifications', () => {
         'proceedWithWillDisplay',
         expect.anything(),
       );
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[OneSignal] Error in event listener:',
+        expect.any(Error),
+      );
+      consoleSpy.mockRestore();
+    });
+
+    describe.each([
+      ['click', 'addNotificationClickListener', mockNotificationClickEvent()],
+      ['foregroundWillDisplay', 'addForegroundLifecycleListener', mockNotification()],
+      ['permissionChange', 'addPermissionObserver', true],
+    ] as const)('%s dispatch', (eventType, methodName, data) => {
+      const fire = () => {
+        const callback = mockExec.mock.calls.find((call) => call[3] === methodName)?.[0];
+        callback(data);
+      };
+
+      test('should not skip the next listener when a listener removes itself', () => {
+        const selfRemoving = vi.fn((): void => {
+          notifications.removeEventListener(eventType, selfRemoving);
+        });
+        const next = vi.fn();
+        notifications.addEventListener(eventType, selfRemoving);
+        notifications.addEventListener(eventType, next);
+
+        fire();
+        expect(selfRemoving).toHaveBeenCalledTimes(1);
+        expect(next).toHaveBeenCalledTimes(1);
+
+        fire();
+        expect(selfRemoving).toHaveBeenCalledTimes(1);
+        expect(next).toHaveBeenCalledTimes(2);
+      });
+
+      test('should call the remaining listeners when a listener throws', () => {
+        const error = new Error('listener failed');
+        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const next = vi.fn();
+        notifications.addEventListener(eventType, () => {
+          throw error;
+        });
+        notifications.addEventListener(eventType, next);
+
+        fire();
+        expect(next).toHaveBeenCalledTimes(1);
+        expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] Error in event listener:', error);
+        consoleSpy.mockRestore();
+      });
     });
 
     test('should not proceed automatically when a foreground listener prevents display', () => {
