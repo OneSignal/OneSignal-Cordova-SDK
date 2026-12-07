@@ -13,81 +13,8 @@ export interface PushSubscriptionChangedState {
 }
 
 export default class PushSubscription {
-  private _id?: string | null;
-  private _token?: string | null;
-  private _optedIn?: boolean;
-
   private _subscriptionObserverList: ((event: PushSubscriptionChangedState) => void)[] = [];
   private _hasRegisteredChangeListener = false;
-
-  /**
-   * Sets initial Push Subscription properties and adds observer for changes.
-   * This internal method is kept to support the deprecated methods {@link id}, {@link token}, {@link optedIn}.
-   */
-  _setPropertiesAndObserver(): void {
-    /**
-     * Receive push Id
-     * @param obj
-     */
-    const getIdCallback = (id: string) => {
-      this._id = id;
-    };
-    window.cordova.exec(getIdCallback, noop, 'OneSignalPush', 'getPushSubscriptionId');
-
-    /**
-     * Receive token
-     * @param obj
-     */
-    const getTokenCallback = (token: string) => {
-      this._token = token;
-    };
-    window.cordova.exec(getTokenCallback, noop, 'OneSignalPush', 'getPushSubscriptionToken');
-
-    /**
-     * Receive opted-in status
-     * @param granted
-     */
-    const getOptedInCallback = (granted: boolean) => {
-      this._optedIn = granted;
-    };
-    window.cordova.exec(getOptedInCallback, noop, 'OneSignalPush', 'getPushSubscriptionOptedIn');
-
-    this.addEventListener('change', (subscriptionChange) => {
-      this._id = subscriptionChange.current.id;
-      this._token = subscriptionChange.current.token;
-      this._optedIn = subscriptionChange.current.optedIn;
-    });
-  }
-
-  /**
-   * @deprecated This method is deprecated. It has been replaced by {@link getIdAsync}.
-   */
-  get id(): string | null | undefined {
-    console.warn(
-      '[OneSignal] This method has been deprecated. Use getIdAsync instead for getting push subscription id.',
-    );
-    return this._id;
-  }
-
-  /**
-   * @deprecated This method is deprecated. It has been replaced by {@link getTokenAsync}.
-   */
-  get token(): string | null | undefined {
-    console.warn(
-      '[OneSignal] This method has been deprecated. Use getTokenAsync instead for getting push subscription token.',
-    );
-    return this._token;
-  }
-
-  /**
-   * @deprecated This method is deprecated. It has been replaced by {@link getOptedInAsync}.
-   */
-  get optedIn(): boolean {
-    console.warn(
-      '[OneSignal] This method has been deprecated. Use getOptedInAsync instead for getting push subscription opted in status.',
-    );
-    return this._optedIn || false;
-  }
 
   /**
    * The readonly push subscription ID.

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { APP_ID } from '../mocks/constants';
-import { mockCordova, mockExec } from '../mocks/cordova';
+import { mockCordova } from '../mocks/cordova';
 import { OneSignalPlugin } from './index';
 
 describe('OneSignalPlugin', () => {
@@ -35,16 +35,6 @@ describe('OneSignalPlugin', () => {
       'OneSignalPush',
       'init',
       [APP_ID],
-    );
-    const observerCallback = mockExec.mock.calls[0][0];
-    observerCallback();
-
-    // should call getPushSubscriptionId
-    expect(window.cordova.exec).toHaveBeenCalledWith(
-      expect.any(Function),
-      expect.any(Function),
-      'OneSignalPush',
-      'getPushSubscriptionId',
     );
   });
 

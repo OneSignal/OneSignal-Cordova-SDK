@@ -23,30 +23,6 @@ export default class Notifications {
   private _hasRegisteredForegroundWillDisplayListener = false;
   private _hasRegisteredPermissionListener = false;
 
-  private _permission?: boolean;
-
-  /**
-   * Sets initial permission value and adds observer for changes.
-   * This internal method is kept to support the deprecated method {@link hasPermission}.
-   */
-  _setPropertyAndObserver(): void {
-    const getPermissionCallback = (granted: boolean) => {
-      this._permission = granted;
-    };
-    window.cordova.exec(getPermissionCallback, noop, 'OneSignalPush', 'getPermissionInternal');
-
-    this.addEventListener('permissionChange', (result) => {
-      this._permission = result;
-    });
-  }
-
-  /**
-   * @deprecated This method is deprecated. It has been replaced by {@link getPermissionAsync}.
-   */
-  hasPermission(): boolean {
-    return this._permission || false;
-  }
-
   /**
    * Whether this app has push notification permission. Returns true if the user has accepted permissions,
    * or if the app has ephemeral or provisional permission.

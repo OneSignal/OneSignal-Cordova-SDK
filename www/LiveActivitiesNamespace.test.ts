@@ -49,35 +49,6 @@ describe('LiveActivities', () => {
     });
   });
 
-  describe('exit', () => {
-    test('should call cordova.exec for exit with required parameters', () => {
-      liveActivities.exit(ACTIVITY_ID);
-
-      expect(window.cordova.exec).toHaveBeenCalledWith(
-        expect.any(Function),
-        expect.any(Function),
-        'OneSignalPush',
-        'exitLiveActivity',
-        [ACTIVITY_ID],
-      );
-    });
-
-    test('should call cordova.exec for exit with optional onSuccess and onFailure callbacks', () => {
-      const onSuccess = vi.fn();
-      const onFailure = vi.fn();
-
-      liveActivities.exit(ACTIVITY_ID, onSuccess, onFailure);
-
-      expect(window.cordova.exec).toHaveBeenCalledWith(
-        onSuccess,
-        onFailure,
-        'OneSignalPush',
-        'exitLiveActivity',
-        [ACTIVITY_ID],
-      );
-    });
-  });
-
   describe('setPushToStartToken', () => {
     test('should call cordova.exec for setPushToStartToken', () => {
       liveActivities.setPushToStartToken(ACTIVITY_TYPE, SUB_TOKEN);
@@ -170,7 +141,6 @@ describe('LiveActivities', () => {
 
       liveActivities.enter(bad, SUB_TOKEN);
       liveActivities.enter(ACTIVITY_ID, bad);
-      liveActivities.exit(bad);
       liveActivities.setPushToStartToken(bad, SUB_TOKEN);
       liveActivities.setPushToStartToken('Attrs', bad);
       liveActivities.removePushToStartToken(bad);
@@ -178,7 +148,6 @@ describe('LiveActivities', () => {
 
       expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] enter: activityId is required');
       expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] enter: token is required');
-      expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] exit: activityId is required');
       expect(consoleSpy).toHaveBeenCalledWith(
         '[OneSignal] setPushToStartToken: activityType is required',
       );

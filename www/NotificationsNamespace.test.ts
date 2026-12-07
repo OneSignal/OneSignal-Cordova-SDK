@@ -630,28 +630,4 @@ describe('Notifications', () => {
       consoleSpy.mockRestore();
     });
   });
-
-  describe('hasPermission (deprecated)', () => {
-    test('should return false when _permission is undefined', () => {
-      const result = notifications.hasPermission();
-      expect(result).toBe(false);
-    });
-
-    test('should return true when permission is set via permission callback', () => {
-      notifications._setPropertyAndObserver();
-      mockExec.mock.calls[0][0](true);
-
-      const result = notifications.hasPermission();
-      expect(result).toBe(true);
-    });
-
-    test('should return true when permission is set via permission listener', () => {
-      notifications._setPropertyAndObserver();
-      const callback = mockExec.mock.calls.find((call) => call[3] === 'addPermissionObserver')?.[0];
-      callback?.(true);
-
-      const result = notifications.hasPermission();
-      expect(result).toBe(true);
-    });
-  });
 });

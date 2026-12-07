@@ -1,3 +1,17 @@
+# Cordova v6.0.0 Migration Guide
+
+## Removed APIs
+
+The following deprecated APIs were removed in 6.0.0. Use the replacement listed for each.
+
+| **Removed**                                 | **Replacement**                                           |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `OneSignal.User.pushSubscription.id`        | `await OneSignal.User.pushSubscription.getIdAsync()`      |
+| `OneSignal.User.pushSubscription.token`     | `await OneSignal.User.pushSubscription.getTokenAsync()`   |
+| `OneSignal.User.pushSubscription.optedIn`   | `await OneSignal.User.pushSubscription.getOptedInAsync()` |
+| `OneSignal.Notifications.hasPermission()`   | `await OneSignal.Notifications.getPermissionAsync()`      |
+| `OneSignal.LiveActivities.exit(activityId)` | None. It was unsupported and has no replacement.          |
+
 # Cordova v5.0.0 Migration Guide
 
 #### ⚠️ Migration Advisory for current OneSignal customers
@@ -130,9 +144,9 @@ The current device’s push subscription can be retrieved via:
 **Cordova/Ionic**
 
 ```typescript
-let id = OneSignal.User.pushSubscription.id;
-let token = OneSignal.User.pushSubscription.token;
-let optedIn = OneSignal.User.pushSubscription.optedIn;
+let id = await OneSignal.User.pushSubscription.getIdAsync();
+let token = await OneSignal.User.pushSubscription.getTokenAsync();
+let optedIn = await OneSignal.User.pushSubscription.getOptedInAsync();
 ```
 
 ### **Opting In and Out of Push Notifications**
@@ -200,7 +214,6 @@ Please refer to OneSignal’s guide on [Live Activities](https://documentation.o
 | **Cordova/Ionic**                                                                                       | **Description**                                                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OneSignal.LiveActivities.enter("ACTIVITY_ID", "TOKEN");`<br><br>**_See below for usage of callbacks_** | _Entering a Live Activity associates an `activityId` with a live activity temporary push `token` on OneSignal's server. The activityId is then used with the OneSignal REST API to update one or multiple Live Activities at one time._ |
-| `OneSignal.LiveActivities.exit("ACTIVITY_ID");`<br><br>**_See below for usage of callbacks_**           | _Exiting a Live activity deletes the association between a customer defined `activityId` with a Live Activity temporary push `token` on OneSignal's server._                                                                            |
 
 **Cordova/Ionic**
 
@@ -208,12 +221,6 @@ Please refer to OneSignal’s guide on [Live Activities](https://documentation.o
 // Enter a Live Activity
 OneSignal.LiveActivities.enter('ACTIVITY_ID', 'TOKEN', (results) => {
   console.log('Results of entering live activity');
-  console.log(results);
-});
-
-// Exit a Live Activity
-OneSignal.LiveActivities.exit('ACTIVITY_ID', (results) => {
-  console.log('Results of exiting live activity');
   console.log(results);
 });
 ```
@@ -261,9 +268,6 @@ The Push Subscription name space is accessible via `OneSignal.User.pushSubscript
 
 | **Cordova/Ionic**                                                                                                                                | **Description**                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `let id = OneSignal.User.pushSubscription.id`                                                                                                    | **DEPRECATED**<br>use `getIdAsync()`                                                                                                                                                                                                                                                                                                                                                     |
-| `let token = OneSignal.User.pushSubscription.token`                                                                                              | **DEPRECATED**<br>use `getTokenAsync()`                                                                                                                                                                                                                                                                                                                                                  |
-| `let optedIn = OneSignal.User.pushSubscription.optedIn`                                                                                          | **DEPRECATED**<br>use `getOptedInAsync()`                                                                                                                                                                                                                                                                                                                                                |
 | `await OneSignal.User.pushSubscription.getIdAsync()`                                                                                             | _The readonly push subscription ID._                                                                                                                                                                                                                                                                                                                                                     |
 | `await OneSignal.User.pushSubscription.getTokenAsync()`                                                                                          | _The readonly push token._                                                                                                                                                                                                                                                                                                                                                               |
 | `await OneSignal.User.pushSubscription.getOptedInAsync()`                                                                                        | \*Gets a boolean value indicating whether the current user is opted in to push notifications. This returns `true` when the app has notifications permission and `optOut()` is **not** called. **_Note:_** Does not take into account the existence of the subscription ID and push token. This boolean may return `true` but push notifications may still not be received by the user.\* |
@@ -301,7 +305,6 @@ The Notifications namespace is accessible via `OneSignal.Notifications` and prov
 
 | **Cordova/Ionic**                                                                                                                                    | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `let permission = OneSignal.Notifications.hasPermission()`                                                                                           | _**DEPRECATED**<br>use `getPermissionAsync`_                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `await OneSignal.Notifications.getPermissionAsync()`                                                                                                 | _Whether this app has push notification permission._                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `await OneSignal.Notifications.permissionNative()`                                                                                                   | _(ios only) Returns the enum for the native permission of the device. It will be one of: NotDetermined, Denied, Authorized, Provisional (only available in iOS 12), Ephemeral (only available in iOS 14)_                                                                                                                                                                                                                                                                                             |
 | `await OneSignal.Notifications.canRequestPermission();`                                                                                              | _Whether attempting to request notification permission will show a prompt. Returns `true` if the device has not been prompted for push notification permission already._                                                                                                                                                                                                                                                                                                                              |

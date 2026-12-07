@@ -61,12 +61,7 @@ export class OneSignalPlugin {
     if (isMissing(appId, 'initialize: appId')) return;
     this._appID = appId;
 
-    const observerCallback = () => {
-      this.User.pushSubscription._setPropertiesAndObserver();
-      this.Notifications._setPropertyAndObserver();
-    };
-
-    window.cordova.exec(observerCallback, noop, 'OneSignalPush', 'init', [this._appID]);
+    window.cordova.exec(noop, noop, 'OneSignalPush', 'init', [this._appID]);
   }
 
   /**
