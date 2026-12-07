@@ -27,10 +27,15 @@ export default class Notifications {
    * Whether this app has push notification permission. Returns true if the user has accepted permissions,
    * or if the app has ephemeral or provisional permission.
    */
-  getPermissionAsync(): Promise<boolean> {
+  getPermission(): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
       window.cordova.exec(resolve, reject, 'OneSignalPush', 'getPermissionInternal');
     });
+  }
+
+  /** @deprecated Use {@link getPermission} instead. */
+  getPermissionAsync(): Promise<boolean> {
+    return this.getPermission();
   }
 
   /** iOS Only.

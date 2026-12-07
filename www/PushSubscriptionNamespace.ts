@@ -20,7 +20,7 @@ export default class PushSubscription {
    * The readonly push subscription ID.
    * @returns {Promise<string | null>}
    */
-  getIdAsync(): Promise<string | null> {
+  getId(): Promise<string | null> {
     return new Promise<string | null>((resolve, reject) => {
       window.cordova.exec(resolve, reject, 'OneSignalPush', 'getPushSubscriptionId');
     });
@@ -30,7 +30,7 @@ export default class PushSubscription {
    * The readonly push token.
    * @returns {Promise<string | null>}
    */
-  getTokenAsync(): Promise<string | null> {
+  getToken(): Promise<string | null> {
     return new Promise<string | null>((resolve, reject) => {
       window.cordova.exec(resolve, reject, 'OneSignalPush', 'getPushSubscriptionToken');
     });
@@ -43,10 +43,25 @@ export default class PushSubscription {
    * This boolean may return true but push notifications may still not be received by the user.
    * @returns {Promise<boolean>}
    */
-  getOptedInAsync(): Promise<boolean> {
+  getOptedIn(): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
       window.cordova.exec(resolve, reject, 'OneSignalPush', 'getPushSubscriptionOptedIn');
     });
+  }
+
+  /** @deprecated Use {@link getId} instead. */
+  getIdAsync(): Promise<string | null> {
+    return this.getId();
+  }
+
+  /** @deprecated Use {@link getToken} instead. */
+  getTokenAsync(): Promise<string | null> {
+    return this.getToken();
+  }
+
+  /** @deprecated Use {@link getOptedIn} instead. */
+  getOptedInAsync(): Promise<boolean> {
+    return this.getOptedIn();
   }
 
   /**

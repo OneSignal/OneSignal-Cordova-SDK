@@ -55,12 +55,12 @@ export default function App() {
     const oneSignal = getOneSignal();
     if (!oneSignal) return;
 
-    void oneSignal.Notifications.getPermissionAsync()
+    void oneSignal.Notifications.getPermission()
       .then(setPermission)
       .catch(() => setPermission(null));
 
     void oneSignal.User.pushSubscription
-      .getIdAsync()
+      .getId()
       .then(setPushSubscriptionId)
       .catch(() => setPushSubscriptionId(null));
   }, []);
@@ -119,7 +119,7 @@ export default function App() {
 
     setSendingNotification(true);
     try {
-      const subscriptionId = await oneSignal.User.pushSubscription.getIdAsync();
+      const subscriptionId = await oneSignal.User.pushSubscription.getId();
       if (!subscriptionId) {
         window.alert('No push subscription ID yet');
         return;

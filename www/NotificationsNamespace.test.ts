@@ -19,13 +19,13 @@ describe('Notifications', () => {
     expect(notifications).toBeInstanceOf(Notifications);
   });
 
-  describe('getPermissionAsync', () => {
-    test('should return a Promise and call cordova.exec for getPermissionAsync', () => {
+  describe('getPermission', () => {
+    test('should return a Promise and call cordova.exec for getPermission', () => {
       mockExec.mockImplementation((resolve) => {
         resolve(true);
       });
 
-      const promise = notifications.getPermissionAsync();
+      const promise = notifications.getPermission();
 
       expect(promise).toBeInstanceOf(Promise);
       expect(window.cordova.exec).toHaveBeenCalledWith(
@@ -43,7 +43,7 @@ describe('Notifications', () => {
         resolve(true);
       });
 
-      const result = await notifications.getPermissionAsync();
+      const result = await notifications.getPermission();
 
       expect(result).toBe(true);
     });
@@ -55,8 +55,20 @@ describe('Notifications', () => {
         reject(mockError);
       });
 
-      await expect(notifications.getPermissionAsync()).rejects.toThrow(mockError.message);
+      await expect(notifications.getPermission()).rejects.toThrow(mockError.message);
     });
+  });
+
+  test('deprecated getPermissionAsync delegates to getPermission', async () => {
+    mockExec.mockImplementation((resolve) => resolve(true));
+
+    await expect(notifications.getPermissionAsync()).resolves.toBe(true);
+    expect(window.cordova.exec).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      'OneSignalPush',
+      'getPermissionInternal',
+    );
   });
 
   describe('permissionNative', () => {

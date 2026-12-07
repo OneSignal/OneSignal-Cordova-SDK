@@ -21,13 +21,13 @@ describe('PushSubscription', () => {
     expect(pushSubscription).toBeInstanceOf(PushSubscription);
   });
 
-  describe('getIdAsync', () => {
+  describe('getId', () => {
     test('should return a Promise and call cordova.exec', () => {
       mockExec.mockImplementation((resolve) => {
         resolve('test-id-123');
       });
 
-      const promise = pushSubscription.getIdAsync();
+      const promise = pushSubscription.getId();
 
       expect(promise).toBeInstanceOf(Promise);
       expect(window.cordova.exec).toHaveBeenCalledWith(
@@ -45,7 +45,7 @@ describe('PushSubscription', () => {
         resolve(testId);
       });
 
-      const result = await pushSubscription.getIdAsync();
+      const result = await pushSubscription.getId();
 
       expect(result).toBe(testId);
     });
@@ -57,17 +57,33 @@ describe('PushSubscription', () => {
         reject(mockError);
       });
 
-      await expect(pushSubscription.getIdAsync()).rejects.toThrow(mockError.message);
+      await expect(pushSubscription.getId()).rejects.toThrow(mockError.message);
     });
   });
 
-  describe('getTokenAsync', () => {
+  test.each([
+    ['getIdAsync', 'getPushSubscriptionId', SUB_ID],
+    ['getTokenAsync', 'getPushSubscriptionToken', SUB_TOKEN],
+    ['getOptedInAsync', 'getPushSubscriptionOptedIn', true],
+  ] as const)('deprecated %s delegates to %s', async (method, action, value) => {
+    mockExec.mockImplementation((resolve) => resolve(value));
+
+    await expect(pushSubscription[method]()).resolves.toBe(value);
+    expect(window.cordova.exec).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      'OneSignalPush',
+      action,
+    );
+  });
+
+  describe('getToken', () => {
     test('should return a Promise and call cordova.exec', () => {
       mockExec.mockImplementation((resolve) => {
         resolve('test-token-abc');
       });
 
-      const promise = pushSubscription.getTokenAsync();
+      const promise = pushSubscription.getToken();
 
       expect(promise).toBeInstanceOf(Promise);
       expect(window.cordova.exec).toHaveBeenCalledWith(
@@ -85,7 +101,7 @@ describe('PushSubscription', () => {
         resolve(testToken);
       });
 
-      const result = await pushSubscription.getTokenAsync();
+      const result = await pushSubscription.getToken();
 
       expect(result).toBe(testToken);
     });
@@ -97,17 +113,17 @@ describe('PushSubscription', () => {
         reject(mockError);
       });
 
-      await expect(pushSubscription.getTokenAsync()).rejects.toThrow(mockError.message);
+      await expect(pushSubscription.getToken()).rejects.toThrow(mockError.message);
     });
   });
 
-  describe('getOptedInAsync', () => {
+  describe('getOptedIn', () => {
     test('should return a Promise and call cordova.exec', () => {
       mockExec.mockImplementation((resolve) => {
         resolve(true);
       });
 
-      const promise = pushSubscription.getOptedInAsync();
+      const promise = pushSubscription.getOptedIn();
 
       expect(promise).toBeInstanceOf(Promise);
       expect(window.cordova.exec).toHaveBeenCalledWith(
@@ -123,7 +139,7 @@ describe('PushSubscription', () => {
         resolve(true);
       });
 
-      const result = await pushSubscription.getOptedInAsync();
+      const result = await pushSubscription.getOptedIn();
 
       expect(result).toBe(true);
     });
@@ -135,7 +151,7 @@ describe('PushSubscription', () => {
         reject(mockError);
       });
 
-      await expect(pushSubscription.getOptedInAsync()).rejects.toThrow(mockError.message);
+      await expect(pushSubscription.getOptedIn()).rejects.toThrow(mockError.message);
     });
   });
 

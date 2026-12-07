@@ -31,13 +31,13 @@ const preferences = PreferencesService.getInstance();
 // then later call JSON.parse(localStorage.getItem('__logs')).forEach(l => console.log(l))
 
 async function postNotification(type: NotificationType): Promise<boolean> {
-  const subscriptionId = await OneSignal.User.pushSubscription.getIdAsync();
+  const subscriptionId = await OneSignal.User.pushSubscription.getId();
   if (!subscriptionId) return false;
   return apiService.sendNotification(type, subscriptionId);
 }
 
 async function postCustomNotification(title: string, body: string): Promise<boolean> {
-  const subscriptionId = await OneSignal.User.pushSubscription.getIdAsync();
+  const subscriptionId = await OneSignal.User.pushSubscription.getId();
   if (!subscriptionId) return false;
   return apiService.sendCustomNotification(title, body, subscriptionId);
 }
@@ -341,10 +341,10 @@ export function useOneSignal(): UseOneSignalReturn {
       const [externalId, pushId, pushToken, pushOptedIn, hasPerm, initialOnesignalId] =
         await Promise.all([
           OneSignal.User.getExternalId(),
-          OneSignal.User.pushSubscription.getIdAsync(),
-          OneSignal.User.pushSubscription.getTokenAsync(),
-          OneSignal.User.pushSubscription.getOptedInAsync(),
-          OneSignal.Notifications.getPermissionAsync(),
+          OneSignal.User.pushSubscription.getId(),
+          OneSignal.User.pushSubscription.getToken(),
+          OneSignal.User.pushSubscription.getOptedIn(),
+          OneSignal.Notifications.getPermission(),
           OneSignal.User.getOnesignalId(),
         ]);
       if (cancelled) return;
