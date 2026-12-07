@@ -1,4 +1,4 @@
-import { isBoolean, isMissing, noop, removeListener } from './helpers';
+import { invokeListeners, isBoolean, isMissing, noop, removeListener } from './helpers';
 import { isDefaultPrevented, NotificationWillDisplayEvent } from './NotificationReceivedEvent';
 import { OSNotification } from './OSNotification';
 import type {
@@ -22,12 +22,6 @@ export default class Notifications {
   private _hasRegisteredClickListener = false;
   private _hasRegisteredForegroundWillDisplayListener = false;
   private _hasRegisteredPermissionListener = false;
-
-  private _processFunctionList<T>(array: ((event: T) => void)[], param: T): void {
-    for (let i = 0; i < array.length; i++) {
-      array[i](param);
-    }
-  }
 
   private _permission?: boolean;
 
@@ -145,7 +139,7 @@ export default class Notifications {
             ...json,
             notification: new OSNotification(json.notification),
           };
-          this._processFunctionList(this._notificationClickedListeners, event);
+          invokeListeners(this._notificationClickedListeners, event);
         };
         window.cordova.exec(
           clickParsingHandler,
@@ -163,15 +157,11 @@ export default class Notifications {
         this._hasRegisteredForegroundWillDisplayListener = true;
         const foregroundParsingHandler = (notification: OSNotification) => {
           const displayEvent = new NotificationWillDisplayEvent(notification);
-          // Native holds the notification until proceedWithWillDisplay, so a throwing listener must not skip it.
-          try {
-            this._processFunctionList(this._notificationWillDisplayListeners, displayEvent);
-          } finally {
-            if (!isDefaultPrevented(displayEvent)) {
-              window.cordova.exec(noop, noop, 'OneSignalPush', 'proceedWithWillDisplay', [
-                notification.notificationId,
-              ]);
-            }
+          invokeListeners(this._notificationWillDisplayListeners, displayEvent);
+          if (!isDefaultPrevented(displayEvent)) {
+            window.cordova.exec(noop, noop, 'OneSignalPush', 'proceedWithWillDisplay', [
+              notification.notificationId,
+            ]);
           }
         };
         window.cordova.exec(
@@ -187,7 +177,7 @@ export default class Notifications {
       if (!this._hasRegisteredPermissionListener) {
         this._hasRegisteredPermissionListener = true;
         const permissionCallBackProcessor = (state: boolean) => {
-          this._processFunctionList(this._permissionObserverList, state);
+          invokeListeners(this._permissionObserverList, state);
         };
         window.cordova.exec(
           permissionCallBackProcessor,

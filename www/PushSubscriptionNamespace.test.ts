@@ -261,6 +261,37 @@ describe('PushSubscription', () => {
       expect(handler3).toHaveBeenCalledTimes(1);
       expect(handler3).toHaveBeenCalledWith(SUB_CHANGED_STATE);
     });
+    test('should not skip the next listener when a listener removes itself', () => {
+      const selfRemoving = vi.fn((): void => {
+        pushSubscription.removeEventListener('change', selfRemoving);
+      });
+      const next = vi.fn();
+      pushSubscription.addEventListener('change', selfRemoving);
+      pushSubscription.addEventListener('change', next);
+
+      mockExec.mock.calls[0][0](SUB_CHANGED_STATE);
+      expect(selfRemoving).toHaveBeenCalledTimes(1);
+      expect(next).toHaveBeenCalledTimes(1);
+
+      mockExec.mock.calls[0][0](SUB_CHANGED_STATE);
+      expect(selfRemoving).toHaveBeenCalledTimes(1);
+      expect(next).toHaveBeenCalledTimes(2);
+    });
+
+    test('should call the remaining listeners when a listener throws', () => {
+      const error = new Error('listener failed');
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const next = vi.fn();
+      pushSubscription.addEventListener('change', () => {
+        throw error;
+      });
+      pushSubscription.addEventListener('change', next);
+
+      mockExec.mock.calls[0][0](SUB_CHANGED_STATE);
+      expect(next).toHaveBeenCalledWith(SUB_CHANGED_STATE);
+      expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] Error in event listener:', error);
+      consoleSpy.mockRestore();
+    });
   });
 
   describe('removeEventListener', () => {

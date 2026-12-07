@@ -1,4 +1,11 @@
-import { hasMissingEntries, hasMissingItems, isBoolean, noop, removeListener } from './helpers';
+import {
+  hasMissingEntries,
+  hasMissingItems,
+  invokeListeners,
+  isBoolean,
+  noop,
+  removeListener,
+} from './helpers';
 import type {
   InAppMessageClickEvent,
   InAppMessageDidDismissEvent,
@@ -21,12 +28,6 @@ export default class InAppMessages {
   private _hasRegisteredWillDismissListener = false;
   private _hasRegisteredDidDismissListener = false;
 
-  private _processFunctionList<T>(array: ((event: T) => void)[], param: T): void {
-    for (let i = 0; i < array.length; i++) {
-      array[i](param);
-    }
-  }
-
   /**
    * Add event listeners for In-App Message click and/or lifecycle events.
    * Each native bridge channel is registered once per namespace instance;
@@ -41,7 +42,7 @@ export default class InAppMessages {
       if (!this._hasRegisteredClickListener) {
         this._hasRegisteredClickListener = true;
         const inAppMessageClickListener = (json: InAppMessageClickEvent) => {
-          this._processFunctionList(this._inAppMessageClickListeners, json);
+          invokeListeners(this._inAppMessageClickListeners, json);
         };
         window.cordova.exec(
           inAppMessageClickListener,
@@ -58,7 +59,7 @@ export default class InAppMessages {
       if (!this._hasRegisteredWillDisplayListener) {
         this._hasRegisteredWillDisplayListener = true;
         const willDisplayCallBackProcessor = (event: InAppMessageWillDisplayEvent) => {
-          this._processFunctionList(this._willDisplayInAppMessageListeners, event);
+          invokeListeners(this._willDisplayInAppMessageListeners, event);
         };
         window.cordova.exec(
           willDisplayCallBackProcessor,
@@ -75,7 +76,7 @@ export default class InAppMessages {
       if (!this._hasRegisteredDidDisplayListener) {
         this._hasRegisteredDidDisplayListener = true;
         const didDisplayCallBackProcessor = (event: InAppMessageDidDisplayEvent) => {
-          this._processFunctionList(this._didDisplayInAppMessageListeners, event);
+          invokeListeners(this._didDisplayInAppMessageListeners, event);
         };
         window.cordova.exec(
           didDisplayCallBackProcessor,
@@ -92,7 +93,7 @@ export default class InAppMessages {
       if (!this._hasRegisteredWillDismissListener) {
         this._hasRegisteredWillDismissListener = true;
         const willDismissInAppMessageProcessor = (event: InAppMessageWillDismissEvent) => {
-          this._processFunctionList(this._willDismissInAppMessageListeners, event);
+          invokeListeners(this._willDismissInAppMessageListeners, event);
         };
         window.cordova.exec(
           willDismissInAppMessageProcessor,
@@ -109,7 +110,7 @@ export default class InAppMessages {
       if (!this._hasRegisteredDidDismissListener) {
         this._hasRegisteredDidDismissListener = true;
         const didDismissInAppMessageCallBackProcessor = (event: InAppMessageDidDismissEvent) => {
-          this._processFunctionList(this._didDismissInAppMessageListeners, event);
+          invokeListeners(this._didDismissInAppMessageListeners, event);
         };
         window.cordova.exec(
           didDismissInAppMessageCallBackProcessor,

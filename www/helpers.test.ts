@@ -1,6 +1,12 @@
 import { describe, expect, test, vi } from 'vite-plus/test';
 
-import { isMissing, hasMissingEntries, hasMissingItems } from './helpers';
+import {
+  hasMissingEntries,
+  hasMissingItems,
+  invokeListeners,
+  isMissing,
+  removeListener,
+} from './helpers';
 
 describe('isMissing', () => {
   test('rejects null, empty, and non-strings', () => {
@@ -53,5 +59,46 @@ describe('hasMissingItems', () => {
     expect(hasMissingItems([], 'removeTags', 'key')).toBe(false);
 
     error.mockRestore();
+  });
+});
+
+describe('invokeListeners', () => {
+  test('should call every listener with the event', () => {
+    const a = vi.fn();
+    const b = vi.fn();
+    invokeListeners([a, b], 'event');
+    expect(a).toHaveBeenCalledWith('event');
+    expect(b).toHaveBeenCalledWith('event');
+  });
+
+  test('should not skip listeners when one removes itself from the array', () => {
+    const listeners: ((event: string) => void)[] = [];
+    const selfRemoving = vi.fn(() => removeListener(listeners, selfRemoving));
+    const next = vi.fn();
+    listeners.push(selfRemoving, next);
+
+    invokeListeners(listeners, 'event');
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(listeners).toEqual([next]);
+  });
+
+  test('should keep calling listeners after one throws and log the error', () => {
+    const error = new Error('boom');
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const next = vi.fn();
+
+    invokeListeners(
+      [
+        () => {
+          throw error;
+        },
+        next,
+      ],
+      'event',
+    );
+
+    expect(next).toHaveBeenCalledWith('event');
+    expect(consoleSpy).toHaveBeenCalledWith('[OneSignal] Error in event listener:', error);
+    consoleSpy.mockRestore();
   });
 });
