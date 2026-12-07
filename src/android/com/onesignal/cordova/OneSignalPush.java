@@ -373,9 +373,8 @@ public class OneSignalPush extends CordovaPlugin
         OneSignalWrapper.setSdkType("cordova");
         OneSignalWrapper.setSdkVersion("050604");
         try {
-            // getString coerces a JSON null to the literal "null", which native would treat as a
-            // real app id and never fall back to the cached one.
-            String appId = data.isNull(0) ? null : data.getString(0);
+            // getString coerces JSON null and numbers to text, so only real strings pass.
+            String appId = data.opt(0) instanceof String ? data.getString(0) : null;
 
             // Latch only once an app id is present, so an init without one does not turn a later
             // init with a real app id into the no-op branch above.
@@ -760,11 +759,12 @@ public class OneSignalPush extends CordovaPlugin
 
     @Override
     public void onDestroy() {
-        if (!initDone) {
-            Logging.debug("OneSignal Cordova SDK not initialized yet. Could not remove listeners.", null);
+        if (!listenersAdded) {
+            Logging.debug("OneSignal Cordova SDK listeners not added yet. Could not remove listeners.", null);
             return;
         }
 
+        listenersAdded = false;
         hasAddedNotificationClickListener = false;
         OneSignal.getNotifications().removeClickListener(this);
         OneSignal.getNotifications().removeForegroundLifecycleListener(this);

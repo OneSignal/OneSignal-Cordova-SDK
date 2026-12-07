@@ -58,9 +58,8 @@ public class OneSignalController {
 
     public static boolean login(JSONArray data) {
         try {
-            // getString coerces a JSON null to the literal "null", which native would take as a
-            // real external ID.
-            String externalId = data.isNull(0) ? null : data.getString(0);
+            // getString coerces JSON null and numbers to text, so only real strings pass.
+            String externalId = data.opt(0) instanceof String ? data.getString(0) : null;
             OneSignal.login(externalId);
             return true;
         } catch (JSONException e) {
