@@ -135,6 +135,7 @@ public class OneSignalPush extends CordovaPlugin
     private static final String ADD_OUTCOME_WITH_VALUE = "addOutcomeWithValue";
 
     private static final String ENTER_LIVE_ACTIVITY = "enterLiveActivity";
+    private static final String EXIT_LIVE_ACTIVITY = "exitLiveActivity";
     private static final String SET_PUSH_TO_START_TOKEN = "setPushToStartToken";
     private static final String REMOVE_PUSH_TO_START_TOKEN = "removePushToStartToken";
     private static final String SETUP_DEFAULT_ACTIVITY = "setupDefaultLiveActivity";
@@ -621,6 +622,10 @@ public class OneSignalPush extends CordovaPlugin
 
             case ENTER_LIVE_ACTIVITY:
                 result = OneSignalController.enterLiveActivity();
+                break;
+
+            case EXIT_LIVE_ACTIVITY:
+                result = OneSignalController.exitLiveActivity();
                 break;
 
             case SET_PUSH_TO_START_TOKEN:

@@ -325,6 +325,11 @@ public class OneSignalController {
         return true;
     }
 
+    public static boolean exitLiveActivity() {
+        // doesn't apply to Android
+        return true;
+    }
+
     public static boolean setPushToStartToken() {
         // doesn't apply to Android
         return true;

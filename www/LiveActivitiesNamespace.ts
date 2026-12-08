@@ -40,6 +40,31 @@ export default class LiveActivities {
   }
 
   /**
+   * Exit a live activity
+   * @param  {string} activityId
+   * @param  {Function} onSuccess
+   * @param  {Function} onFailure
+   * @returns void
+   */
+  exit(
+    activityId: string,
+    onSuccess?: (data: unknown) => void,
+    onFailure?: (data: unknown) => void,
+  ): void {
+    if (isMissing(activityId, 'exit: activityId')) return;
+
+    if (onSuccess == null) {
+      onSuccess = noop;
+    }
+
+    if (onFailure == null) {
+      onFailure = noop;
+    }
+
+    window.cordova.exec(onSuccess, onFailure, 'OneSignalPush', 'exitLiveActivity', [activityId]);
+  }
+
+  /**
    * Indicate this device is capable of receiving pushToStart live activities for the
    * `activityType`. The `activityType` **must** be the name of the struct conforming
    * to `ActivityAttributes` that will be used to start the live activity.

@@ -39,6 +39,7 @@ NSString *subscriptionObserverCallbackId;
 NSString *requestPermissionCallbackId;
 NSString *registerForProvisionalAuthorizationCallbackId;
 NSString *enterLiveActivityCallbackId;
+NSString *exitLiveActivityCallbackId;
 
 NSString *inAppMessageWillDisplayCallbackId;
 NSString *inAppMessageDidDisplayCallbackId;
@@ -704,6 +705,20 @@ static BOOL inAppMessagesAvailable(void) {
       }
       withFailure:^(NSError *error) {
         failureCallback(enterLiveActivityCallbackId, error.userInfo);
+      }];
+}
+
+- (void)exitLiveActivity:(CDVInvokedUrlCommand *)command {
+  exitLiveActivityCallbackId = command.callbackId;
+
+  NSString *activityId = command.arguments[0];
+
+  [OneSignal.LiveActivities exit:activityId
+      withSuccess:^(NSDictionary *results) {
+        successCallback(exitLiveActivityCallbackId, results);
+      }
+      withFailure:^(NSError *error) {
+        failureCallback(exitLiveActivityCallbackId, error.userInfo);
       }];
 }
 

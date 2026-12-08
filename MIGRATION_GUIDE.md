@@ -4,13 +4,12 @@
 
 The following deprecated APIs were removed in 6.0.0. Use the replacement listed for each.
 
-| **Removed**                                 | **Replacement**                                      |
-| ------------------------------------------- | ---------------------------------------------------- |
-| `OneSignal.User.pushSubscription.id`        | `await OneSignal.User.pushSubscription.getId()`      |
-| `OneSignal.User.pushSubscription.token`     | `await OneSignal.User.pushSubscription.getToken()`   |
-| `OneSignal.User.pushSubscription.optedIn`   | `await OneSignal.User.pushSubscription.getOptedIn()` |
-| `OneSignal.Notifications.hasPermission()`   | `await OneSignal.Notifications.getPermission()`      |
-| `OneSignal.LiveActivities.exit(activityId)` | None. It was unsupported and has no replacement.     |
+| **Removed**                               | **Replacement**                                      |
+| ----------------------------------------- | ---------------------------------------------------- |
+| `OneSignal.User.pushSubscription.id`      | `await OneSignal.User.pushSubscription.getId()`      |
+| `OneSignal.User.pushSubscription.token`   | `await OneSignal.User.pushSubscription.getToken()`   |
+| `OneSignal.User.pushSubscription.optedIn` | `await OneSignal.User.pushSubscription.getOptedIn()` |
+| `OneSignal.Notifications.hasPermission()` | `await OneSignal.Notifications.getPermission()`      |
 
 ## Renamed APIs
 
@@ -227,6 +226,7 @@ Please refer to OneSignal’s guide on [Live Activities](https://documentation.o
 | **Cordova/Ionic**                                                                                       | **Description**                                                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OneSignal.LiveActivities.enter("ACTIVITY_ID", "TOKEN");`<br><br>**_See below for usage of callbacks_** | _Entering a Live Activity associates an `activityId` with a live activity temporary push `token` on OneSignal's server. The activityId is then used with the OneSignal REST API to update one or multiple Live Activities at one time._ |
+| `OneSignal.LiveActivities.exit("ACTIVITY_ID");`<br><br>**_See below for usage of callbacks_**           | _Exiting a Live activity deletes the association between a customer defined `activityId` with a Live Activity temporary push `token` on OneSignal's server._                                                                            |
 
 **Cordova/Ionic**
 
@@ -234,6 +234,12 @@ Please refer to OneSignal’s guide on [Live Activities](https://documentation.o
 // Enter a Live Activity
 OneSignal.LiveActivities.enter('ACTIVITY_ID', 'TOKEN', (results) => {
   console.log('Results of entering live activity');
+  console.log(results);
+});
+
+// Exit a Live Activity
+OneSignal.LiveActivities.exit('ACTIVITY_ID', (results) => {
+  console.log('Results of exiting live activity');
   console.log(results);
 });
 ```
