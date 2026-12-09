@@ -61,7 +61,7 @@ describe('OneSignalPlugin', () => {
   });
 
   test('should forward a null appId to native', () => {
-    plugin.initialize(null);
+    plugin.initialize(null as unknown as string);
 
     expect(window.cordova.exec).toHaveBeenCalledWith(
       expect.any(Function),
@@ -98,7 +98,7 @@ describe('OneSignalPlugin', () => {
   });
 
   test('should forward a null externalId to native', () => {
-    plugin.login(null);
+    plugin.login(null as unknown as string);
 
     expect(window.cordova.exec).toHaveBeenCalledWith(
       expect.any(Function),
