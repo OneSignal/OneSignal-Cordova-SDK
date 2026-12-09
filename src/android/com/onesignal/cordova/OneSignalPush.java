@@ -387,12 +387,13 @@ public class OneSignalPush extends CordovaPlugin
             // add listeners. Guarded because init can now run more than once when the first call
             // had no app id, and the listener lists do not dedupe.
             if (!listenersAdded) {
-                listenersAdded = true;
                 OneSignal.getNotifications().addForegroundLifecycleListener(this);
                 if (OneSignalInAppMessagingController.isAvailable()) {
                     OneSignal.getInAppMessages().addLifecycleListener(this);
                     OneSignal.getInAppMessages().addClickListener(this);
                 }
+                // Set last so a throw on the first access lets the next init retry.
+                listenersAdded = true;
             }
 
             CallbackHelper.callbackSuccessBoolean(callbackContext, true);

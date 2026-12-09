@@ -54,7 +54,7 @@ OSNotification *notification;
 id<CDVCommandDelegate> pluginCommandDelegate;
 
 bool initDone = false;
-bool lifecycleListenerAdded = false;
+static bool lifecycleListenerAdded = false;
 
 void successCallback(NSString *callbackId, NSDictionary *data) {
   CDVPluginResult *commandResult =
