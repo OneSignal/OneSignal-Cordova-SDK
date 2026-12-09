@@ -729,14 +729,18 @@ static BOOL inAppMessagesAvailable(void) {
   NSString *token = command.arguments[1];
 
   [OneSignal.LiveActivities enter:activityId withToken:token];
+#if !TARGET_OS_MACCATALYST
   successCallback(command.callbackId, @{});
+#endif
 }
 
 - (void)exitLiveActivity:(CDVInvokedUrlCommand *)command {
   NSString *activityId = command.arguments[0];
 
   [OneSignal.LiveActivities exit:activityId];
+#if !TARGET_OS_MACCATALYST
   successCallback(command.callbackId, @{});
+#endif
 }
 
 - (void)setPushToStartToken:(CDVInvokedUrlCommand *)command {
