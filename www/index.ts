@@ -50,14 +50,14 @@ export class OneSignalPlugin {
   Notifications: Notifications = new Notifications();
   LiveActivities: LiveActivities = new LiveActivities();
 
-  private _appID = '';
+  private _appID: string | null = '';
 
   /**
    * Initializes the OneSignal SDK. This should be called during startup of the application.
-   * @param  {string} appId
+   * @param  {string | null} appId
    * @returns void
    */
-  initialize(appId: string): void {
+  initialize(appId: string | null): void {
     this._appID = appId;
 
     const observerCallback = () => {
@@ -70,10 +70,10 @@ export class OneSignalPlugin {
 
   /**
    * Login to OneSignal under the user identified by the [externalId] provided. The act of logging a user into the OneSignal SDK will switch the [user] context to that specific user.
-   * @param  {string} externalId
+   * @param  {string | null} externalId
    * @returns void
    */
-  login(externalId: string): void {
+  login(externalId: string | null): void {
     window.cordova.exec(noop, noop, 'OneSignalPush', 'login', [externalId]);
   }
 
