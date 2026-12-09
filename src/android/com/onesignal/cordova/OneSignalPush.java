@@ -154,6 +154,7 @@ public class OneSignalPush extends CordovaPlugin
     private static CallbackContext jsNotificationClickedCallback;
 
     private static boolean initDone;
+    private static boolean listenersAdded;
 
     /**
      * N O T I F I C A T I O N    L I F E C Y C L E
@@ -369,18 +370,30 @@ public class OneSignalPush extends CordovaPlugin
             return true;
         }
 
-        initDone = true;
         OneSignalWrapper.setSdkType("cordova");
         OneSignalWrapper.setSdkVersion("050604");
         try {
-            String appId = data.getString(0);
+            // getString coerces JSON null and numbers to text, so only real strings pass.
+            String appId = data.opt(0) instanceof String ? data.getString(0) : null;
+
+            // Latch only once an app id is present, so an init without one does not turn a later
+            // init with a real app id into the no-op branch above.
+            if (appId != null && !appId.isEmpty()) {
+                initDone = true;
+            }
+
             OneSignal.initWithContext(this.cordova.getActivity(), appId);
 
-            // add listeners
-            OneSignal.getNotifications().addForegroundLifecycleListener(this);
-            if (OneSignalInAppMessagingController.isAvailable()) {
-                OneSignal.getInAppMessages().addLifecycleListener(this);
-                OneSignal.getInAppMessages().addClickListener(this);
+            // add listeners. Guarded because init can now run more than once when the first call
+            // had no app id, and the listener lists do not dedupe.
+            if (!listenersAdded) {
+                OneSignal.getNotifications().addForegroundLifecycleListener(this);
+                if (OneSignalInAppMessagingController.isAvailable()) {
+                    OneSignal.getInAppMessages().addLifecycleListener(this);
+                    OneSignal.getInAppMessages().addClickListener(this);
+                }
+                // Set last so a throw on the first access lets the next init retry.
+                listenersAdded = true;
             }
 
             CallbackHelper.callbackSuccessBoolean(callbackContext, true);
@@ -747,11 +760,12 @@ public class OneSignalPush extends CordovaPlugin
 
     @Override
     public void onDestroy() {
-        if (!initDone) {
-            Logging.debug("OneSignal Cordova SDK not initialized yet. Could not remove listeners.", null);
+        if (!listenersAdded) {
+            Logging.debug("OneSignal Cordova SDK listeners not added yet. Could not remove listeners.", null);
             return;
         }
 
+        listenersAdded = false;
         hasAddedNotificationClickListener = false;
         OneSignal.getNotifications().removeClickListener(this);
         OneSignal.getNotifications().removeForegroundLifecycleListener(this);
