@@ -38,8 +38,6 @@ NSString *permissionObserverCallbackId;
 NSString *subscriptionObserverCallbackId;
 NSString *requestPermissionCallbackId;
 NSString *registerForProvisionalAuthorizationCallbackId;
-NSString *enterLiveActivityCallbackId;
-NSString *exitLiveActivityCallbackId;
 
 NSString *inAppMessageWillDisplayCallbackId;
 NSString *inAppMessageDidDisplayCallbackId;
@@ -693,33 +691,18 @@ static BOOL inAppMessagesAvailable(void) {
  */
 
 - (void)enterLiveActivity:(CDVInvokedUrlCommand *)command {
-  enterLiveActivityCallbackId = command.callbackId;
-
   NSString *activityId = command.arguments[0];
   NSString *token = command.arguments[1];
 
-  [OneSignal.LiveActivities enter:activityId
-      withToken:token
-      withSuccess:^(NSDictionary *results) {
-        successCallback(enterLiveActivityCallbackId, results);
-      }
-      withFailure:^(NSError *error) {
-        failureCallback(enterLiveActivityCallbackId, error.userInfo);
-      }];
+  [OneSignal.LiveActivities enter:activityId withToken:token];
+  successCallback(command.callbackId, @{});
 }
 
 - (void)exitLiveActivity:(CDVInvokedUrlCommand *)command {
-  exitLiveActivityCallbackId = command.callbackId;
-
   NSString *activityId = command.arguments[0];
 
-  [OneSignal.LiveActivities exit:activityId
-      withSuccess:^(NSDictionary *results) {
-        successCallback(exitLiveActivityCallbackId, results);
-      }
-      withFailure:^(NSError *error) {
-        failureCallback(exitLiveActivityCallbackId, error.userInfo);
-      }];
+  [OneSignal.LiveActivities exit:activityId];
+  successCallback(command.callbackId, @{});
 }
 
 - (void)setPushToStartToken:(CDVInvokedUrlCommand *)command {
