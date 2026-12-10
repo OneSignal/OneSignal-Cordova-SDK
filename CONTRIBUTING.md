@@ -26,3 +26,37 @@ Before creating bug reports, please check this list of steps to follow.
 - **Describe your environment**, tell us what version of the Cordova/Ionic/PhoneGap SDK you are using, what packages/dependencies you are using, what version of iOS/Android the issue occurs on, etc.
 - **Include a Stack Trace** If your issue involves a crash/exception, **_PLEASE_** post the stack trace to help us identify the root issue.
 - **Include an Example Project** This isn't required, but if you want your issue fixed quickly, it's often a good idea to include an example project as a zip and include it with the issue. You can also use the demo app in the `examples/demo` folder of this repo and set up an example project with this code as a starting point.
+
+### Testing iOS dependency resolution
+
+Use this check from a clean checkout when changing iOS dependency resolution:
+
+```bash
+vp install
+vp run build
+
+TMP_DIR=$(mktemp -d)
+vpx cordova create "$TMP_DIR/spm-app" com.onesignal.spmtest SPMTest
+cd "$TMP_DIR/spm-app"
+vpx cordova platform add ios@8
+vpx cordova plugin add /path/to/OneSignal-Cordova-SDK
+vpx cordova prepare ios
+
+# The OneSignal pod should be skipped when SPM is active.
+! grep -R "OneSignalCordovaDependencies" platforms/ios/Podfile
+
+APP_NAME=$(basename platforms/ios/*.xcodeproj .xcodeproj)
+xcodebuild -resolvePackageDependencies -project "platforms/ios/${APP_NAME}.xcodeproj"
+xcodebuild -workspace "platforms/ios/${APP_NAME}.xcworkspace" \
+  -scheme "$APP_NAME" \
+  -configuration Debug \
+  -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build \
+  -quiet build \
+  CODE_SIGNING_ALLOWED=NO \
+  COMPILER_INDEX_STORE_ENABLE=NO
+```
+
+Replace `/path/to/OneSignal-Cordova-SDK` with the path to this repository. A passing test resolves `OneSignal-XCFramework` through SPM and builds without adding `OneSignalCordovaDependencies` to the Podfile.
+
