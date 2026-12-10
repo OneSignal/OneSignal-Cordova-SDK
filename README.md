@@ -1,8 +1,10 @@
-# <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" height="32" align="absmiddle"></a> OneSignal Cordova SDK
+<p align="center">
+  <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" width="80"></a>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/onesignal-cordova-plugin.svg)](https://www.npmjs.com/package/onesignal-cordova-plugin) [![npm downloads](https://img.shields.io/npm/dm/onesignal-cordova-plugin.svg)](https://www.npmjs.com/package/onesignal-cordova-plugin)
+<h1 align="center">OneSignal Cordova SDK</h1>
 
-The [Cordova](https://cordova.apache.org/) and [Ionic](https://ionicframework.com/) plugin for [OneSignal](https://onesignal.com/), providing push notifications, in-app messaging, live activities, and more.
+<p align="center">The <a href="https://cordova.apache.org/">Cordova</a> and <a href="https://ionicframework.com/">Ionic</a> plugin for <a href="https://onesignal.com/">OneSignal</a>: push notifications, in-app messaging, live activities, and more.</p>
 
 ## Install
 
