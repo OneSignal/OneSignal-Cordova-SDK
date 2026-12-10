@@ -4,7 +4,7 @@
 
 <h1 align="center">OneSignal Cordova SDK</h1>
 
-<p align="center">The <a href="https://cordova.apache.org/">Cordova</a> and <a href="https://ionicframework.com/">Ionic</a> plugin for <a href="https://onesignal.com/">OneSignal</a>: push notifications, in-app messaging, live activities, and more.</p>
+<p align="center">Push notifications, in-app messages, and Live Activities for Cordova and Ionic apps.</p>
 
 ## Install
 
