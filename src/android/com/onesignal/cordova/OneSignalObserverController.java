@@ -123,17 +123,16 @@ public class OneSignalObserverController {
         OneSignal.addUserJwtInvalidatedListener(userJwtInvalidatedListener);
     }
 
-    public static void unregisterUserJwtInvalidatedListener() {
-        if (userJwtInvalidatedListener == null) return;
-        OneSignal.removeUserJwtInvalidatedListener(userJwtInvalidatedListener);
-        userJwtInvalidatedListener = null;
+    // The native listener and held events outlive the plugin instance: native does not replay, and
+    // init is a no-op after the first one, so a new instance could not re-register.
+    public static void detachUserJwtInvalidatedCallback() {
         synchronized (pendingJwtInvalidated) {
             jsUserJwtInvalidatedCallBack = null;
-            pendingJwtInvalidated.clear();
         }
     }
 
     public static boolean addUserJwtInvalidatedListener(CallbackContext callbackContext) {
+        registerUserJwtInvalidatedListener();
         List<UserJwtInvalidatedEvent> pending;
         synchronized (pendingJwtInvalidated) {
             jsUserJwtInvalidatedCallBack = callbackContext;

@@ -780,7 +780,7 @@ public class OneSignalPush extends CordovaPlugin
         hasAddedNotificationClickListener = false;
         OneSignal.getNotifications().removeClickListener(this);
         OneSignal.getNotifications().removeForegroundLifecycleListener(this);
-        OneSignalObserverController.unregisterUserJwtInvalidatedListener();
+        OneSignalObserverController.detachUserJwtInvalidatedCallback();
         if (OneSignalInAppMessagingController.isAvailable()) {
             OneSignal.getInAppMessages().removeClickListener(this);
             OneSignal.getInAppMessages().removeLifecycleListener(this);

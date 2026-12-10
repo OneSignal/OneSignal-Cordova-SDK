@@ -215,7 +215,7 @@ Restoration order:
 
 - Consent flags BEFORE `OneSignal.initialize(...)`
 - IAM paused + location shared AFTER initialize
-- `OneSignal.login(storedExternalUserId)` after initialize if a cached external id exists
+- `OneSignal.login(storedExternalUserId, cachedJwt)` after initialize if a cached external id exists (jwt omitted when none is cached)
 
 Event listeners (addEventListener pattern, registered inside the hook's `useEffect`):
 
@@ -241,7 +241,7 @@ All listeners are removed in the `useEffect` cleanup.
 
 - State lives in a single `useOneSignal()` hook (`src/hooks/useOneSignal.ts`) called once from `HomeScreen`. No Context+reducer, no repository class, no provider wrapper -- only a separate `ToastProvider` for snackbars.
 - SDK init: module-scoped initialization in `useOneSignal.ts` waits on the Cordova `deviceready` event (via an `onDeviceReady` promise). The demo does NOT gate calls on `Capacitor.isNativePlatform()`.
-- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId)` after initialize if a cached external id exists.
+- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId, cachedJwt)` after initialize if a cached external id exists.
 - Stale-result protection: `requestSequenceRef` in the hook drops out-of-date REST results.
 - REST client: `OneSignalApiService` uses `CapacitorHttp` from `@capacitor/core` for push sends, user fetch, and Live Activity update/end. `TooltipHelper` uses `fetch` for the remote tooltip JSON.
 
