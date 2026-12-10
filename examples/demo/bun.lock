@@ -786,7 +786,7 @@
 
     "once": ["once@1.4.0", "", { "dependencies": { "wrappy": "1" } }, "sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w=="],
 
-    "onesignal-cordova-plugin": ["onesignal-cordova-plugin@../../onesignal-cordova-plugin.tgz", {}, "sha512-THyiGDu8POEKLQN7aUmWizvzhLbxhXcCN24q0O/WE5UWY6e8TB7in+rDdJNvGPlG0puVHJ6W3+MRWKRDEcU+zQ=="],
+    "onesignal-cordova-plugin": ["onesignal-cordova-plugin@../../onesignal-cordova-plugin.tgz", { "hasInstallScript": true }, "sha512-iTArw89NMU1XGhgjh3zaWG7p1+02LWIIUZ4U2wRrpMXn700YTnQOTU8cq2vF0x4I3FgfKeSj09Wmz0E6lgBq5A=="],
 
     "open": ["open@8.4.2", "", { "dependencies": { "define-lazy-prop": "^2.0.0", "is-docker": "^2.1.1", "is-wsl": "^2.2.0" } }, "sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ=="],
 
