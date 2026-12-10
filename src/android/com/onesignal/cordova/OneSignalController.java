@@ -60,7 +60,21 @@ public class OneSignalController {
         try {
             // getString coerces JSON null and numbers to text, so only real strings pass.
             String externalId = data.opt(0) instanceof String ? data.getString(0) : null;
-            OneSignal.login(externalId);
+            String jwt = data.opt(1) instanceof String ? data.getString(1) : null;
+            OneSignal.login(externalId, jwt);
+            return true;
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public static boolean updateUserJwt(JSONArray data) {
+        try {
+            String externalId = data.opt(0) instanceof String ? data.getString(0) : null;
+            String token = data.opt(1) instanceof String ? data.getString(1) : null;
+            OneSignal.updateUserJwt(externalId, token);
+            OneSignalObserverController.clearPendingJwtInvalidated(externalId);
             return true;
         } catch (JSONException e) {
             e.printStackTrace();

@@ -1,6 +1,8 @@
 package com.onesignal.cordova;
 
+import com.onesignal.IUserJwtInvalidatedListener;
 import com.onesignal.OneSignal;
+import com.onesignal.UserJwtInvalidatedEvent;
 import com.onesignal.notifications.IPermissionObserver;
 import com.onesignal.user.state.IUserStateObserver;
 import com.onesignal.user.state.UserChangedState;
@@ -8,6 +10,10 @@ import com.onesignal.user.state.UserState;
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver;
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState;
 import com.onesignal.user.subscriptions.PushSubscriptionState;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.apache.cordova.CallbackContext;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -20,6 +26,12 @@ public class OneSignalObserverController {
     private static IPermissionObserver permissionObserver;
     private static IPushSubscriptionObserver pushSubscriptionObserver;
     private static IUserStateObserver userStateObserver;
+
+    private static CallbackContext jsUserJwtInvalidatedCallBack;
+    private static IUserJwtInvalidatedListener userJwtInvalidatedListener;
+    // Android only delivers to listeners registered when the 401 lands, unlike iOS which replays.
+    // Hold the latest event per user until JS subscribes so both platforms behave the same.
+    private static final Map<String, UserJwtInvalidatedEvent> pendingJwtInvalidated = new LinkedHashMap<>();
 
     public static boolean addPermissionObserver(CallbackContext callbackContext) {
         jsPermissionObserverCallBack = callbackContext;
@@ -90,6 +102,65 @@ public class OneSignalObserverController {
             OneSignal.getUser().addObserver(userStateObserver);
         }
         return true;
+    }
+
+    public static void registerUserJwtInvalidatedListener() {
+        if (userJwtInvalidatedListener != null) return;
+        userJwtInvalidatedListener = new IUserJwtInvalidatedListener() {
+            @Override
+            public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
+                CallbackContext callback;
+                synchronized (pendingJwtInvalidated) {
+                    callback = jsUserJwtInvalidatedCallBack;
+                    if (callback == null) {
+                        pendingJwtInvalidated.put(event.getExternalId(), event);
+                        return;
+                    }
+                }
+                sendUserJwtInvalidated(callback, event);
+            }
+        };
+        OneSignal.addUserJwtInvalidatedListener(userJwtInvalidatedListener);
+    }
+
+    public static void unregisterUserJwtInvalidatedListener() {
+        if (userJwtInvalidatedListener == null) return;
+        OneSignal.removeUserJwtInvalidatedListener(userJwtInvalidatedListener);
+        userJwtInvalidatedListener = null;
+        synchronized (pendingJwtInvalidated) {
+            jsUserJwtInvalidatedCallBack = null;
+            pendingJwtInvalidated.clear();
+        }
+    }
+
+    public static boolean addUserJwtInvalidatedListener(CallbackContext callbackContext) {
+        List<UserJwtInvalidatedEvent> pending;
+        synchronized (pendingJwtInvalidated) {
+            jsUserJwtInvalidatedCallBack = callbackContext;
+            pending = new ArrayList<>(pendingJwtInvalidated.values());
+            pendingJwtInvalidated.clear();
+        }
+        for (UserJwtInvalidatedEvent event : pending) {
+            sendUserJwtInvalidated(callbackContext, event);
+        }
+        return true;
+    }
+
+    public static void clearPendingJwtInvalidated(String externalId) {
+        if (externalId == null) return;
+        synchronized (pendingJwtInvalidated) {
+            pendingJwtInvalidated.remove(externalId);
+        }
+    }
+
+    private static void sendUserJwtInvalidated(CallbackContext callbackContext, UserJwtInvalidatedEvent event) {
+        try {
+            JSONObject hash = new JSONObject();
+            hash.put("externalId", event.getExternalId());
+            CallbackHelper.callbackSuccess(callbackContext, hash);
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
     }
 
     private static JSONObject createUserIds(UserState user) {

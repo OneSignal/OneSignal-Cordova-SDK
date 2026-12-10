@@ -6,7 +6,7 @@ import { useState } from 'react';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
 import CardKvRow from '../CardKvRow';
-import SingleInputModal from '../modals/SingleInputModal';
+import UserJwtModal from '../modals/UserJwtModal';
 import SectionCard from '../SectionCard';
 
 const LANGUAGE_OPTIONS = [
@@ -60,8 +60,9 @@ interface UserSectionProps {
   externalUserId: string | undefined;
   language: string;
   onLanguageChange: (language: string) => void;
-  onLogin: (externalUserId: string) => Promise<void>;
+  onLogin: (externalUserId: string, jwt?: string) => Promise<void>;
   onLogout: () => Promise<void>;
+  onUpdateUserJwt: (externalUserId: string, token: string) => Promise<void>;
 }
 
 const UserSection: FC<UserSectionProps> = ({
@@ -70,15 +71,25 @@ const UserSection: FC<UserSectionProps> = ({
   onLanguageChange,
   onLogin,
   onLogout,
+  onUpdateUserJwt,
 }) => {
   const [loginOpen, setLoginOpen] = useState(false);
+  const [updateJwtOpen, setUpdateJwtOpen] = useState(false);
   const isLoggedIn = Boolean(externalUserId);
 
-  const handleLogin = async (value: string) => {
+  const handleLogin = async (value: string, jwt: string | undefined) => {
     try {
-      await onLogin(value);
+      await onLogin(value, jwt);
     } finally {
       setLoginOpen(false);
+    }
+  };
+
+  const handleUpdateJwt = async (value: string, token: string | undefined) => {
+    try {
+      if (token) await onUpdateUserJwt(value, token);
+    } finally {
+      setUpdateJwtOpen(false);
     }
   };
 
@@ -135,15 +146,41 @@ const UserSection: FC<UserSectionProps> = ({
             Logout User
           </ActionButton>
         ) : null}
+        {isLoggedIn ? (
+          <ActionButton
+            variant="secondary"
+            type="button"
+            onClick={() => setUpdateJwtOpen(true)}
+            data-testid="update_user_jwt_button"
+          >
+            Update User JWT
+          </ActionButton>
+        ) : null}
       </ButtonGrid>
-      <SingleInputModal
+      <UserJwtModal
         open={loginOpen}
         title="Login User"
-        placeholder="External User Id"
         confirmLabel="Login"
+        tokenPlaceholder="JWT Token (optional)"
+        tokenRequired={false}
         onClose={() => setLoginOpen(false)}
         onSubmit={handleLogin}
-        inputTestId="login_user_id_input"
+        externalIdTestId="login_user_id_input"
+        tokenTestId="login_user_jwt_input"
+        confirmTestId="singleinput_confirm_button"
+      />
+      <UserJwtModal
+        open={updateJwtOpen}
+        title="Update User JWT"
+        confirmLabel="Update"
+        tokenPlaceholder="JWT Token"
+        tokenRequired
+        initialExternalId={externalUserId}
+        onClose={() => setUpdateJwtOpen(false)}
+        onSubmit={handleUpdateJwt}
+        externalIdTestId="update_jwt_external_id_input"
+        tokenTestId="update_jwt_token_input"
+        confirmTestId="update_jwt_confirm_button"
       />
     </SectionCard>
   );

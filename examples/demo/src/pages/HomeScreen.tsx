@@ -83,6 +83,7 @@ const HomeScreen: FC = () => {
               onLanguageChange={os.setLanguage}
               onLogin={os.loginUser}
               onLogout={os.logoutUser}
+              onUpdateUserJwt={os.updateUserJwt}
             />
 
             <PushSection
