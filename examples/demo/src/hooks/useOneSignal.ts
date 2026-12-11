@@ -466,9 +466,11 @@ export function useOneSignal(): UseOneSignalReturn {
 
   const updateUserJwt = async (targetExternalUserId: string, token: string) => {
     OneSignal.updateUserJwt(targetExternalUserId, token);
-    preferences.setJwt(token);
     log.info(`Updated JWT for: ${targetExternalUserId}`);
-    await fetchUserDataFromApi();
+    if (targetExternalUserId === preferences.getExternalUserId()) {
+      preferences.setJwt(token);
+      await fetchUserDataFromApi();
+    }
   };
 
   const setConsentRequired = async (required: boolean) => {
