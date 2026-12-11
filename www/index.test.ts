@@ -109,6 +109,54 @@ describe('OneSignalPlugin', () => {
     );
   });
 
+  test('should pass the JWT to native login when provided', () => {
+    plugin.login('test-user-123', 'test-jwt');
+
+    expect(window.cordova.exec).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      'OneSignalPush',
+      'login',
+      ['test-user-123', 'test-jwt'],
+    );
+  });
+
+  test('should omit an empty JWT from native login', () => {
+    plugin.login('test-user-123', '');
+
+    expect(window.cordova.exec).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      'OneSignalPush',
+      'login',
+      ['test-user-123'],
+    );
+  });
+
+  test('should call cordova.exec for updateUserJwt', () => {
+    plugin.updateUserJwt('test-user-123', 'test-jwt');
+
+    expect(window.cordova.exec).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      'OneSignalPush',
+      'updateUserJwt',
+      ['test-user-123', 'test-jwt'],
+    );
+  });
+
+  test('should forward blank updateUserJwt arguments to native', () => {
+    plugin.updateUserJwt('', null as unknown as string);
+
+    expect(window.cordova.exec).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      'OneSignalPush',
+      'updateUserJwt',
+      ['', null],
+    );
+  });
+
   test('should call cordova.exec for logout', () => {
     plugin.logout();
 

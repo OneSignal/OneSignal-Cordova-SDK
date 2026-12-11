@@ -173,10 +173,20 @@ class OneSignalApiService {
     }
   }
 
-  async fetchUser(onesignalId: string): Promise<UserData | null> {
+  /** A JWT selects the signed external_id lookup that Identity Verification apps require. */
+  async fetchUser(
+    lookup: { onesignalId: string } | { externalId: string; jwt: string },
+  ): Promise<UserData | null> {
     try {
-      const url = `https://api.onesignal.com/apps/${this.appId}/users/by/onesignal_id/${onesignalId}`;
-      const response = await CapacitorHttp.get({ url });
+      const base = `https://api.onesignal.com/apps/${this.appId}/users/by`;
+      const { url, headers } =
+        'jwt' in lookup
+          ? {
+              url: `${base}/external_id/${encodeURIComponent(lookup.externalId)}`,
+              headers: { Authorization: `Bearer ${lookup.jwt}` },
+            }
+          : { url: `${base}/onesignal_id/${lookup.onesignalId}`, headers: {} };
+      const response = await CapacitorHttp.get({ url, headers });
       if (response.status < 200 || response.status >= 300) {
         console.warn(`fetchUser failed: ${response.status}`);
         return null;
