@@ -35,7 +35,8 @@
     : CDVPlugin <OSNotificationPermissionObserver,
                  OSNotificationLifecycleListener, OSNotificationClickListener,
                  OSPushSubscriptionObserver, OSInAppMessageLifecycleListener,
-                 OSInAppMessageClickListener, OSUserStateObserver>
+                 OSInAppMessageClickListener, OSUserStateObserver,
+                 OSUserJwtInvalidatedListener>
 
 - (void)setProvidesNotificationSettingsView:
     (CDVInvokedUrlCommand *_Nonnull)command;
@@ -53,6 +54,8 @@
 
 - (void)login:(CDVInvokedUrlCommand *_Nonnull)command;
 - (void)logout:(CDVInvokedUrlCommand *_Nonnull)command;
+- (void)updateUserJwt:(CDVInvokedUrlCommand *_Nonnull)command;
+- (void)addUserJwtInvalidatedListener:(CDVInvokedUrlCommand *_Nonnull)command;
 
 - (void)addTags:(CDVInvokedUrlCommand *_Nonnull)command;
 - (void)removeTags:(CDVInvokedUrlCommand *_Nonnull)command;

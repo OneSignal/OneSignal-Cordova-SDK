@@ -19,12 +19,25 @@ export interface UserChangedState {
   current: UserState;
 }
 
+export interface UserJwtInvalidatedEvent {
+  externalId: string;
+}
+
+export type UserEventName = 'change' | 'userJwtInvalidated';
+
+export type UserEventTypeMap = {
+  change: UserChangedState;
+  userJwtInvalidated: UserJwtInvalidatedEvent;
+};
+
 export default class User {
   // The push subscription associated to the current user.
   pushSubscription: PushSubscription = new PushSubscription();
 
   private _userStateObserverList: ((event: UserChangedState) => void)[] = [];
   private _hasRegisteredChangeListener = false;
+  private _jwtInvalidatedListeners: ((event: UserJwtInvalidatedEvent) => void)[] = [];
+  private _hasRegisteredJwtInvalidatedListener = false;
 
   /**
    * Explicitly set a 2-character language code for the user.
@@ -191,28 +204,64 @@ export default class User {
   }
 
   /**
-   * Add a callback that fires when the OneSignal User state changes.
-   * The native bridge subscription is registered once per namespace instance;
+   * Add a callback for a User event.
+   * - `change`: the OneSignal User state changed.
+   * - `userJwtInvalidated`: the JWT for `externalId` was rejected or expired. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`.
+   * The native bridge subscription is registered once per event per namespace instance;
    * subsequent subscribers append to the local list to avoid orphaned handlers.
    */
-  addEventListener(event: 'change', listener: (event: UserChangedState) => void) {
-    this._userStateObserverList.push(listener as (event: UserChangedState) => void);
-    if (!this._hasRegisteredChangeListener) {
-      this._hasRegisteredChangeListener = true;
-      const userCallBackProcessor = (state: UserChangedState) => {
-        invokeListeners(this._userStateObserverList, state);
-      };
-      window.cordova.exec(userCallBackProcessor, noop, 'OneSignalPush', 'addUserStateObserver', []);
+  addEventListener<K extends UserEventName>(
+    event: K,
+    listener: (event: UserEventTypeMap[K]) => void,
+  ): void {
+    if (event === 'change') {
+      this._userStateObserverList.push(listener as (event: UserChangedState) => void);
+      if (!this._hasRegisteredChangeListener) {
+        this._hasRegisteredChangeListener = true;
+        const userCallBackProcessor = (state: UserChangedState) => {
+          invokeListeners(this._userStateObserverList, state);
+        };
+        window.cordova.exec(
+          userCallBackProcessor,
+          noop,
+          'OneSignalPush',
+          'addUserStateObserver',
+          [],
+        );
+      }
+    } else if (event === 'userJwtInvalidated') {
+      this._jwtInvalidatedListeners.push(listener as (event: UserJwtInvalidatedEvent) => void);
+      if (!this._hasRegisteredJwtInvalidatedListener) {
+        this._hasRegisteredJwtInvalidatedListener = true;
+        const jwtInvalidatedProcessor = (payload: UserJwtInvalidatedEvent) => {
+          invokeListeners(this._jwtInvalidatedListeners, payload);
+        };
+        window.cordova.exec(
+          jwtInvalidatedProcessor,
+          noop,
+          'OneSignalPush',
+          'addUserJwtInvalidatedListener',
+          [],
+        );
+      }
     }
   }
 
   /**
-   * Remove a User State observer that has been previously added.
-   * @param  {(event: UserChangedState)=>void} listener
-   * @returns void
+   * Remove a User event listener that has been previously added.
    */
-  removeEventListener(event: 'change', listener: (event: UserChangedState) => void) {
-    removeListener(this._userStateObserverList, listener);
+  removeEventListener<K extends UserEventName>(
+    event: K,
+    listener: (event: UserEventTypeMap[K]) => void,
+  ): void {
+    if (event === 'change') {
+      removeListener(this._userStateObserverList, listener as (event: UserChangedState) => void);
+    } else if (event === 'userJwtInvalidated') {
+      removeListener(
+        this._jwtInvalidatedListeners,
+        listener as (event: UserJwtInvalidatedEvent) => void,
+      );
+    }
   }
 
   /**

@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { mockCordova, mockExec } from '../mocks/cordova';
 import PushSubscription from './PushSubscriptionNamespace';
-import User, { type UserChangedState } from './UserNamespace';
+import User, { type UserChangedState, type UserJwtInvalidatedEvent } from './UserNamespace';
 
 const USER_CHANGED_STATE: UserChangedState = {
   current: { onesignalId: 'test-onesignal-id', externalId: 'test-external-id' },
 };
+
+const JWT_INVALIDATED_EVENT: UserJwtInvalidatedEvent = { externalId: 'test-external-id' };
 
 const LABEL = 'user_id';
 const EMAIL = 'test@example.com';
@@ -441,6 +443,55 @@ describe('User', () => {
       mockExec.mock.calls[0][0](USER_CHANGED_STATE);
       expect(mockListener1).not.toHaveBeenCalled();
       expect(mockListener2).toHaveBeenCalledWith(USER_CHANGED_STATE);
+    });
+  });
+
+  describe('userJwtInvalidated', () => {
+    test('should register the native listener once and deliver to every listener', () => {
+      const listener1 = vi.fn();
+      const listener2 = vi.fn();
+
+      user.addEventListener('userJwtInvalidated', listener1);
+      user.addEventListener('userJwtInvalidated', listener2);
+
+      expect(window.cordova.exec).toHaveBeenCalledTimes(1);
+      expect(window.cordova.exec).toHaveBeenCalledWith(
+        expect.any(Function),
+        expect.any(Function),
+        'OneSignalPush',
+        'addUserJwtInvalidatedListener',
+        [],
+      );
+
+      mockExec.mock.calls[0][0](JWT_INVALIDATED_EVENT);
+      expect(listener1).toHaveBeenCalledWith(JWT_INVALIDATED_EVENT);
+      expect(listener2).toHaveBeenCalledWith(JWT_INVALIDATED_EVENT);
+    });
+
+    test('should keep its own native channel separate from change', () => {
+      const changeListener = vi.fn();
+      const jwtListener = vi.fn();
+
+      user.addEventListener('change', changeListener);
+      user.addEventListener('userJwtInvalidated', jwtListener);
+
+      expect(window.cordova.exec).toHaveBeenCalledTimes(2);
+      mockExec.mock.calls[1][0](JWT_INVALIDATED_EVENT);
+      expect(jwtListener).toHaveBeenCalledWith(JWT_INVALIDATED_EVENT);
+      expect(changeListener).not.toHaveBeenCalled();
+    });
+
+    test('should stop delivering to a removed listener', () => {
+      const removed = vi.fn();
+      const kept = vi.fn();
+
+      user.addEventListener('userJwtInvalidated', removed);
+      user.addEventListener('userJwtInvalidated', kept);
+      user.removeEventListener('userJwtInvalidated', removed);
+
+      mockExec.mock.calls[0][0](JWT_INVALIDATED_EVENT);
+      expect(removed).not.toHaveBeenCalled();
+      expect(kept).toHaveBeenCalledWith(JWT_INVALIDATED_EVENT);
     });
   });
 
