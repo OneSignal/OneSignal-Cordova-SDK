@@ -492,6 +492,55 @@ describe('User', () => {
       mockExec.mock.calls[0][0](JWT_INVALIDATED_EVENT);
       expect(removed).not.toHaveBeenCalled();
       expect(kept).toHaveBeenCalledWith(JWT_INVALIDATED_EVENT);
+      expect(window.cordova.exec).toHaveBeenCalledTimes(1);
+    });
+
+    test('should release the native listener when the last listener is removed', () => {
+      const listener = vi.fn();
+
+      user.addEventListener('userJwtInvalidated', listener);
+      user.removeEventListener('userJwtInvalidated', listener);
+
+      expect(window.cordova.exec).toHaveBeenCalledTimes(2);
+      expect(window.cordova.exec).toHaveBeenLastCalledWith(
+        expect.any(Function),
+        expect.any(Function),
+        'OneSignalPush',
+        'removeUserJwtInvalidatedListener',
+        [],
+      );
+    });
+
+    test('should register again on the next add after release', () => {
+      const listener = vi.fn();
+
+      user.addEventListener('userJwtInvalidated', listener);
+      user.removeEventListener('userJwtInvalidated', listener);
+      user.addEventListener('userJwtInvalidated', listener);
+
+      expect(window.cordova.exec).toHaveBeenCalledTimes(3);
+      expect(mockExec.mock.calls[2][3]).toBe('addUserJwtInvalidatedListener');
+      mockExec.mock.calls[2][0](JWT_INVALIDATED_EVENT);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    test('should not release when removing a listener that was never added', () => {
+      user.removeEventListener('userJwtInvalidated', vi.fn());
+
+      expect(window.cordova.exec).not.toHaveBeenCalled();
+    });
+
+    test('should retry registration on the next add after a native failure', () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      user.addEventListener('userJwtInvalidated', vi.fn());
+      mockExec.mock.calls[0][1]('failed');
+      user.addEventListener('userJwtInvalidated', vi.fn());
+
+      expect(consoleError).toHaveBeenCalled();
+      expect(window.cordova.exec).toHaveBeenCalledTimes(2);
+      expect(mockExec.mock.calls[1][3]).toBe('addUserJwtInvalidatedListener');
+      consoleError.mockRestore();
     });
   });
 

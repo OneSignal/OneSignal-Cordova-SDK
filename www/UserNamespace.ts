@@ -236,9 +236,17 @@ export default class User {
         const jwtInvalidatedProcessor = (payload: UserJwtInvalidatedEvent) => {
           invokeListeners(this._jwtInvalidatedListeners, payload);
         };
+        // A failed registration lets a later add retry.
+        const onRegisterError = (error: unknown) => {
+          console.error(
+            '[OneSignal] userJwtInvalidated: native listener registration failed',
+            error,
+          );
+          this._hasRegisteredJwtInvalidatedListener = false;
+        };
         window.cordova.exec(
           jwtInvalidatedProcessor,
-          noop,
+          onRegisterError,
           'OneSignalPush',
           'addUserJwtInvalidatedListener',
           [],
@@ -261,6 +269,12 @@ export default class User {
         this._jwtInvalidatedListeners,
         listener as (event: UserJwtInvalidatedEvent) => void,
       );
+      // Without a bridge listener, Android holds new events and iOS keeps asks pending; the next
+      // add delivers them.
+      if (this._jwtInvalidatedListeners.length === 0 && this._hasRegisteredJwtInvalidatedListener) {
+        this._hasRegisteredJwtInvalidatedListener = false;
+        window.cordova.exec(noop, noop, 'OneSignalPush', 'removeUserJwtInvalidatedListener', []);
+      }
     }
   }
 

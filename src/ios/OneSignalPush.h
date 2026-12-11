@@ -56,6 +56,7 @@
 - (void)logout:(CDVInvokedUrlCommand *_Nonnull)command;
 - (void)updateUserJwt:(CDVInvokedUrlCommand *_Nonnull)command;
 - (void)addUserJwtInvalidatedListener:(CDVInvokedUrlCommand *_Nonnull)command;
+- (void)removeUserJwtInvalidatedListener:(CDVInvokedUrlCommand *_Nonnull)command;
 
 - (void)addTags:(CDVInvokedUrlCommand *_Nonnull)command;
 - (void)removeTags:(CDVInvokedUrlCommand *_Nonnull)command;
