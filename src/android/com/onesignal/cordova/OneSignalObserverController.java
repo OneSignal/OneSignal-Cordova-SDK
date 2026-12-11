@@ -28,6 +28,7 @@ public class OneSignalObserverController {
     private static IUserStateObserver userStateObserver;
 
     private static CallbackContext jsUserJwtInvalidatedCallBack;
+    private static Object jsUserJwtInvalidatedOwner;
     private static IUserJwtInvalidatedListener userJwtInvalidatedListener;
     // Android only delivers to listeners registered when the 401 lands, unlike iOS which replays.
     // Hold the latest event per user until JS subscribes so both platforms behave the same.
@@ -104,9 +105,9 @@ public class OneSignalObserverController {
         return true;
     }
 
-    public static void registerUserJwtInvalidatedListener() {
+    public static synchronized void registerUserJwtInvalidatedListener() {
         if (userJwtInvalidatedListener != null) return;
-        userJwtInvalidatedListener = new IUserJwtInvalidatedListener() {
+        IUserJwtInvalidatedListener listener = new IUserJwtInvalidatedListener() {
             @Override
             public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
                 CallbackContext callback;
@@ -120,22 +121,32 @@ public class OneSignalObserverController {
                 sendUserJwtInvalidated(callback, event);
             }
         };
-        OneSignal.addUserJwtInvalidatedListener(userJwtInvalidatedListener);
+        try {
+            OneSignal.addUserJwtInvalidatedListener(listener);
+        } catch (IllegalStateException e) {
+            // Native throws before init has started; init registers once it runs.
+            return;
+        }
+        userJwtInvalidatedListener = listener;
     }
 
     // The native listener and held events outlive the plugin instance: native does not replay, and
-    // init is a no-op after the first one, so a new instance could not re-register.
-    public static void detachUserJwtInvalidatedCallback() {
+    // init is a no-op after the first one, so a new instance could not re-register. Only the owner
+    // detaches, since on a configuration change the new page subscribes before the old one is destroyed.
+    public static void detachUserJwtInvalidatedCallback(Object owner) {
         synchronized (pendingJwtInvalidated) {
+            if (jsUserJwtInvalidatedOwner != owner) return;
             jsUserJwtInvalidatedCallBack = null;
+            jsUserJwtInvalidatedOwner = null;
         }
     }
 
-    public static boolean addUserJwtInvalidatedListener(CallbackContext callbackContext) {
+    public static boolean addUserJwtInvalidatedListener(Object owner, CallbackContext callbackContext) {
         registerUserJwtInvalidatedListener();
         List<UserJwtInvalidatedEvent> pending;
         synchronized (pendingJwtInvalidated) {
             jsUserJwtInvalidatedCallBack = callbackContext;
+            jsUserJwtInvalidatedOwner = owner;
             pending = new ArrayList<>(pendingJwtInvalidated.values());
             pendingJwtInvalidated.clear();
         }

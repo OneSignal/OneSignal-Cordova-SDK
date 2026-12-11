@@ -473,7 +473,7 @@ public class OneSignalPush extends CordovaPlugin
                 break;
 
             case ADD_USER_JWT_INVALIDATED_LISTENER:
-                result = OneSignalObserverController.addUserJwtInvalidatedListener(callbackContext);
+                result = OneSignalObserverController.addUserJwtInvalidatedListener(this, callbackContext);
                 break;
 
             case ADD_PERMISSION_OBSERVER:
@@ -771,6 +771,7 @@ public class OneSignalPush extends CordovaPlugin
 
     @Override
     public void onDestroy() {
+        OneSignalObserverController.detachUserJwtInvalidatedCallback(this);
         if (!listenersAdded) {
             Logging.debug("OneSignal Cordova SDK listeners not added yet. Could not remove listeners.", null);
             return;
@@ -780,7 +781,6 @@ public class OneSignalPush extends CordovaPlugin
         hasAddedNotificationClickListener = false;
         OneSignal.getNotifications().removeClickListener(this);
         OneSignal.getNotifications().removeForegroundLifecycleListener(this);
-        OneSignalObserverController.detachUserJwtInvalidatedCallback();
         if (OneSignalInAppMessagingController.isAvailable()) {
             OneSignal.getInAppMessages().removeClickListener(this);
             OneSignal.getInAppMessages().removeLifecycleListener(this);
