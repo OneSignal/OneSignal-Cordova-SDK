@@ -77,6 +77,8 @@ public class OneSignalPush extends CordovaPlugin
 
     private static final String LOGIN = "login";
     private static final String LOGOUT = "logout";
+    private static final String UPDATE_USER_JWT = "updateUserJwt";
+    private static final String ADD_USER_JWT_INVALIDATED_LISTENER = "addUserJwtInvalidatedListener";
 
     private static final String ADD_PERMISSION_OBSERVER = "addPermissionObserver";
     private static final String ADD_PUSH_SUBSCRIPTION_OBSERVER = "addPushSubscriptionObserver";
@@ -392,6 +394,7 @@ public class OneSignalPush extends CordovaPlugin
                     OneSignal.getInAppMessages().addLifecycleListener(this);
                     OneSignal.getInAppMessages().addClickListener(this);
                 }
+                OneSignalObserverController.registerUserJwtInvalidatedListener();
                 // Set last so a throw on the first access lets the next init retry.
                 listenersAdded = true;
             }
@@ -463,6 +466,14 @@ public class OneSignalPush extends CordovaPlugin
 
             case LOGOUT:
                 result = OneSignalController.logout();
+                break;
+
+            case UPDATE_USER_JWT:
+                result = OneSignalController.updateUserJwt(data);
+                break;
+
+            case ADD_USER_JWT_INVALIDATED_LISTENER:
+                result = OneSignalObserverController.addUserJwtInvalidatedListener(this, callbackContext);
                 break;
 
             case ADD_PERMISSION_OBSERVER:
@@ -760,6 +771,7 @@ public class OneSignalPush extends CordovaPlugin
 
     @Override
     public void onDestroy() {
+        OneSignalObserverController.detachUserJwtInvalidatedCallback(this);
         if (!listenersAdded) {
             Logging.debug("OneSignal Cordova SDK listeners not added yet. Could not remove listeners.", null);
             return;

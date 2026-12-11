@@ -118,12 +118,11 @@ Do not add `cordova-android`, `cordova-ios`, or `cordova.platforms` to this Capa
 
 ### Environment variables
 
-Vite env vars are read in `useOneSignal.ts`, `OneSignalApiService.ts` and `config.ts`:
+Vite env vars are read in `useOneSignal.ts` and `OneSignalApiService.ts`:
 
 - `VITE_ONESIGNAL_APP_ID` -- OneSignal App ID. Falls back to `DEFAULT_APP_ID` (`config.ts`) if missing/empty.
 - `VITE_ONESIGNAL_API_KEY` -- REST API key used by `OneSignalApiService` for push sends and Live Activity update/end.
 - `VITE_ONESIGNAL_ANDROID_CHANNEL_ID` -- Android channel id for the `WithSound` notification template. Falls back to `DEFAULT_ANDROID_CHANNEL_ID`.
-- `VITE_SHOW_JWT` -- reserved for the JWT UI (`SHOW_JWT` in `config.ts`). Has no effect until the Cordova SDK exposes the JWT APIs.
 
 ### Native Setup
 
@@ -145,7 +144,8 @@ Use the `OneSignal` object from `onesignal-cordova-plugin`:
 
 | Operation                         | SDK Call                                                  |
 | --------------------------------- | --------------------------------------------------------- |
-| LoginUser(externalUserId)         | `OneSignal.login(externalUserId)`                         |
+| LoginUser(externalUserId, jwt?)   | `OneSignal.login(externalUserId, jwt)`                    |
+| UpdateUserJwt(id, token)          | `OneSignal.updateUserJwt(id, token)`                      |
 | LogoutUser()                      | `OneSignal.logout()`                                      |
 | AddAlias(label, id)               | `OneSignal.User.addAlias(label, id)`                      |
 | AddAliases(aliases)               | `OneSignal.User.addAliases(aliases)`                      |
@@ -207,7 +207,7 @@ OneSignal.Location.setShared(preferences.getLocationShared());
 
 const storedExternalUserId = preferences.getExternalUserId();
 if (storedExternalUserId) {
-  OneSignal.login(storedExternalUserId);
+  OneSignal.login(storedExternalUserId, preferences.getJwt() ?? undefined);
 }
 ```
 
@@ -215,7 +215,7 @@ Restoration order:
 
 - Consent flags BEFORE `OneSignal.initialize(...)`
 - IAM paused + location shared AFTER initialize
-- `OneSignal.login(storedExternalUserId)` after initialize if a cached external id exists
+- `OneSignal.login(storedExternalUserId, cachedJwt)` after initialize if a cached external id exists (jwt omitted when none is cached)
 
 Event listeners (addEventListener pattern, registered inside the hook's `useEffect`):
 
@@ -230,6 +230,7 @@ OneSignal.Notifications.addEventListener('foregroundWillDisplay', handler);
 OneSignal.Notifications.addEventListener('permissionChange', handler);
 OneSignal.User.pushSubscription.addEventListener('change', handler);
 OneSignal.User.addEventListener('change', handler);
+OneSignal.User.addEventListener('userJwtInvalidated', handler);
 ```
 
 All listeners are removed in the `useEffect` cleanup.
@@ -240,7 +241,7 @@ All listeners are removed in the `useEffect` cleanup.
 
 - State lives in a single `useOneSignal()` hook (`src/hooks/useOneSignal.ts`) called once from `HomeScreen`. No Context+reducer, no repository class, no provider wrapper -- only a separate `ToastProvider` for snackbars.
 - SDK init: module-scoped initialization in `useOneSignal.ts` waits on the Cordova `deviceready` event (via an `onDeviceReady` promise). The demo does NOT gate calls on `Capacitor.isNativePlatform()`.
-- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId)` after initialize if a cached external id exists.
+- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId, cachedJwt)` after initialize if a cached external id exists.
 - Stale-result protection: `requestSequenceRef` in the hook drops out-of-date REST results.
 - REST client: `OneSignalApiService` uses `CapacitorHttp` from `@capacitor/core` for push sends, user fetch, and Live Activity update/end. `TooltipHelper` uses `fetch` for the remote tooltip JSON.
 
@@ -248,6 +249,7 @@ All listeners are removed in the `useEffect` cleanup.
 
 - `PreferencesService` wraps `localStorage`
 - Selected language code is persisted for display only; the SDK keeps its own language across launches
+- The JWT from Login and Update User JWT is cached for the signed user fetch and cleared on logout
 - Triggers list (`triggersList`) is NOT persisted
 
 ---
@@ -263,6 +265,7 @@ All listeners are removed in the `useEffect` cleanup.
 - Rows: Status (Logged In / Anonymous), External ID, Language.
 - Language is an `IonSelect` (`interface="popover"`, test id `user_language_dropdown`) with "Device Default" (code `''`) first, then the same language list as the Android/iOS demos. Selecting calls `OneSignal.User.setLanguage(code)`; the empty code resets the SDK to the device locale language.
 - Login and logout reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
+- The JWT UI (Login dialog's JWT field, Update User JWT) always shows; this demo has no `SHOW_JWT` flag. Login With Profile isn't available yet.
 
 ### Push Section
 
@@ -290,8 +293,8 @@ All listeners are removed in the `useEffect` cleanup.
 
 - `HomeScreen` owns layout + `TooltipModal` only. Tooltip visibility is a single local `tooltipOpen` boolean; action dialog state never lives here or in the SDK hook.
 - Sections render modals as children inside `SectionCard` (siblings of the section's buttons), with one local `useState` boolean per dialog (`open`, `addOpen`, `removeOpen`, ...). Section button click sets the flag; modal `onSubmit` calls the SDK callback from props, then closes the modal and (where applicable) calls `showSnackbar`.
-- Custom `ModalShell` (`src/components/modals/ModalShell.tsx`) using a CSS backdrop + card pattern; the demo does NOT use `<IonModal>`. Shared modals in `src/components/modals/` (`SingleInputModal`, `PairInputModal`, `MultiPairInputModal`, `MultiSelectRemoveModal`, `OutcomeModal`, `TrackEventModal`, `CustomNotificationModal`, `TooltipModal`).
-- Login uses `SingleInputModal` inline in `UserSection.tsx` -- there is no dedicated `LoginModal`.
+- Custom `ModalShell` (`src/components/modals/ModalShell.tsx`) using a CSS backdrop + card pattern; the demo does NOT use `<IonModal>`. Shared modals in `src/components/modals/` (`SingleInputModal`, `PairInputModal`, `MultiPairInputModal`, `MultiSelectRemoveModal`, `OutcomeModal`, `TrackEventModal`, `CustomNotificationModal`, `TooltipModal`, `UserJwtModal`).
+- Login and Update User JWT both use `UserJwtModal` (External User Id plus a multi-line JWT field) inline in `UserSection.tsx`.
 - JSON parsing via `JSON.parse` returns `Record<string, unknown>` for Custom Events.
 - Do not centralize action dialogs in a `DialogState` union on `HomeScreen` and do not lift dialog visibility into the SDK hook.
 
@@ -415,7 +418,8 @@ examples/demo/
     │   │   ├── OutcomeModal.tsx
     │   │   ├── TrackEventModal.tsx
     │   │   ├── CustomNotificationModal.tsx
-    │   │   └── TooltipModal.tsx
+    │   │   ├── TooltipModal.tsx
+    │   │   └── UserJwtModal.tsx
     │   └── sections/
     │       ├── AppSection.tsx
     │       ├── UserSection.tsx

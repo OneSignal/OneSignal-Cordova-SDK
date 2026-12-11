@@ -45,6 +45,7 @@ NSString *inAppMessageWillDismissCallbackId;
 NSString *inAppMessageDidDismissCallbackId;
 NSString *inAppMessageClickedCallbackId;
 NSString *userObserverCallbackId;
+NSString *userJwtInvalidatedCallbackId;
 
 OSNotificationClickEvent *actionNotification;
 OSNotification *notification;
@@ -462,7 +463,44 @@ static BOOL inAppMessagesAvailable(void) {
                        message:@"login: externalId is required"];
     return;
   }
-  [OneSignal login:externalId];
+  NSString *token = stringArgumentOrNil(
+      command.arguments.count > 1 ? command.arguments[1] : nil);
+  if (token.length > 0) {
+    [OneSignal login:externalId withToken:token];
+  } else {
+    [OneSignal login:externalId];
+  }
+}
+
+- (void)updateUserJwt:(CDVInvokedUrlCommand *)command {
+  // Both parameters are non-optional in Swift, so a JS null can't reach native.
+  NSString *externalId = stringArgumentOrNil(command.arguments[0]);
+  NSString *token = stringArgumentOrNil(
+      command.arguments.count > 1 ? command.arguments[1] : nil);
+  if (externalId.length == 0 || token.length == 0) {
+    [OneSignalLog
+        onesignalLog:ONE_S_LL_ERROR
+             message:@"updateUserJwt: externalId and token are required"];
+    return;
+  }
+  [OneSignal updateUserJwt:externalId withToken:token];
+}
+
+// Registered on the first JS listener rather than at init: native replays any
+// pending invalidation to a newly added listener, so nothing is lost before JS
+// subscribes. The plugin instance is retained by Cordova, which keeps this
+// weakly held listener alive.
+- (void)addUserJwtInvalidatedListener:(CDVInvokedUrlCommand *)command {
+  bool handlerNotSet = userJwtInvalidatedCallbackId == nil;
+  userJwtInvalidatedCallbackId = command.callbackId;
+  if (handlerNotSet) {
+    [OneSignal addUserJwtInvalidatedListener:self];
+  }
+}
+
+- (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *)event {
+  successCallback(userJwtInvalidatedCallbackId,
+                  @{@"externalId" : event.externalId});
 }
 
 - (void)logout:(CDVInvokedUrlCommand *)command {
