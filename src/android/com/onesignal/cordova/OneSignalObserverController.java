@@ -10,11 +10,10 @@ import com.onesignal.user.state.UserState;
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver;
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState;
 import com.onesignal.user.subscriptions.PushSubscriptionState;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import org.apache.cordova.CallbackContext;
+import org.apache.cordova.PluginResult;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -110,15 +109,13 @@ public class OneSignalObserverController {
         IUserJwtInvalidatedListener listener = new IUserJwtInvalidatedListener() {
             @Override
             public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
-                CallbackContext callback;
                 synchronized (pendingJwtInvalidated) {
-                    callback = jsUserJwtInvalidatedCallBack;
-                    if (callback == null) {
+                    if (jsUserJwtInvalidatedCallBack == null) {
                         pendingJwtInvalidated.put(event.getExternalId(), event);
                         return;
                     }
+                    sendUserJwtInvalidated(jsUserJwtInvalidatedCallBack, event);
                 }
-                sendUserJwtInvalidated(callback, event);
             }
         };
         try {
@@ -130,9 +127,10 @@ public class OneSignalObserverController {
         userJwtInvalidatedListener = listener;
     }
 
-    // The native listener and held events outlive the plugin instance: native does not replay, and
-    // init is a no-op after the first one, so a new instance could not re-register. Only the owner
-    // detaches, since on a configuration change the new page subscribes before the old one is destroyed.
+    // Detaching makes new events wait for the next subscribe. The native listener and held events
+    // outlive the plugin instance: native does not replay, and init is a no-op after the first one,
+    // so a new instance could not re-register. Only the owner detaches, since on a configuration
+    // change the new page subscribes before the old one is destroyed.
     public static void detachUserJwtInvalidatedCallback(Object owner) {
         synchronized (pendingJwtInvalidated) {
             if (jsUserJwtInvalidatedOwner != owner) return;
@@ -141,17 +139,28 @@ public class OneSignalObserverController {
         }
     }
 
+    // Unlike a reload or destroy, the page is still alive here, so close its callback: a final
+    // NO_RESULT without keepCallback makes cordova.js drop it.
+    public static void removeUserJwtInvalidatedListener(Object owner) {
+        synchronized (pendingJwtInvalidated) {
+            if (jsUserJwtInvalidatedOwner != owner) return;
+            PluginResult result = new PluginResult(PluginResult.Status.NO_RESULT);
+            result.setKeepCallback(false);
+            jsUserJwtInvalidatedCallBack.sendPluginResult(result);
+            jsUserJwtInvalidatedCallBack = null;
+            jsUserJwtInvalidatedOwner = null;
+        }
+    }
+
     public static boolean addUserJwtInvalidatedListener(Object owner, CallbackContext callbackContext) {
         registerUserJwtInvalidatedListener();
-        List<UserJwtInvalidatedEvent> pending;
         synchronized (pendingJwtInvalidated) {
             jsUserJwtInvalidatedCallBack = callbackContext;
             jsUserJwtInvalidatedOwner = owner;
-            pending = new ArrayList<>(pendingJwtInvalidated.values());
+            for (UserJwtInvalidatedEvent event : pendingJwtInvalidated.values()) {
+                sendUserJwtInvalidated(callbackContext, event);
+            }
             pendingJwtInvalidated.clear();
-        }
-        for (UserJwtInvalidatedEvent event : pending) {
-            sendUserJwtInvalidated(callbackContext, event);
         }
         return true;
     }

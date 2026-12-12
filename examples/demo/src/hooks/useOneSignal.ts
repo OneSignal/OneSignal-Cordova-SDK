@@ -324,9 +324,13 @@ export function useOneSignal(): UseOneSignalReturn {
       void fetchUserDataFromApi();
     };
 
-    // Log only. The tester recovers with Update User JWT.
+    // The tester recovers with Update User JWT. Native has already dropped the token, so drop the
+    // cached copy too; otherwise the next launch's login sends it again.
     const jwtInvalidatedHandler = (event: UserJwtInvalidatedEvent) => {
       log.show(`JWT invalidated: ${event.externalId}`);
+      if (event.externalId === preferences.getExternalUserId()) {
+        preferences.setJwt(null);
+      }
     };
 
     const load = async () => {
@@ -425,6 +429,15 @@ export function useOneSignal(): UseOneSignalReturn {
   };
 
   const loginUser = async (nextExternalUserId: string, jwt?: string) => {
+    if (nextExternalUserId === preferences.getExternalUserId()) {
+      // Same user: native emits no user change and keeps its token when none is passed.
+      OneSignal.login(nextExternalUserId, jwt);
+      if (jwt) preferences.setJwt(jwt);
+      log.info(`Logged in as: ${nextExternalUserId}`);
+      await fetchUserDataFromApi();
+      return;
+    }
+
     requestSequenceRef.current++;
     clearUserData();
     setIsLoading(true);

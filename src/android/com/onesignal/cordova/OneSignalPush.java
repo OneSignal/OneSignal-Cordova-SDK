@@ -79,6 +79,7 @@ public class OneSignalPush extends CordovaPlugin
     private static final String LOGOUT = "logout";
     private static final String UPDATE_USER_JWT = "updateUserJwt";
     private static final String ADD_USER_JWT_INVALIDATED_LISTENER = "addUserJwtInvalidatedListener";
+    private static final String REMOVE_USER_JWT_INVALIDATED_LISTENER = "removeUserJwtInvalidatedListener";
 
     private static final String ADD_PERMISSION_OBSERVER = "addPermissionObserver";
     private static final String ADD_PUSH_SUBSCRIPTION_OBSERVER = "addPushSubscriptionObserver";
@@ -476,6 +477,12 @@ public class OneSignalPush extends CordovaPlugin
                 result = OneSignalObserverController.addUserJwtInvalidatedListener(this, callbackContext);
                 break;
 
+            case REMOVE_USER_JWT_INVALIDATED_LISTENER:
+                OneSignalObserverController.removeUserJwtInvalidatedListener(this);
+                callbackContext.success();
+                result = true;
+                break;
+
             case ADD_PERMISSION_OBSERVER:
                 result = OneSignalObserverController.addPermissionObserver(callbackContext);
                 break;
@@ -767,6 +774,12 @@ public class OneSignalPush extends CordovaPlugin
         json.put("notification", serializeNotification(event.getNotification()));
         json.put("result", clickResultJson);
         return json;
+    }
+
+    // A page reload drops the JS callback but keeps this plugin instance.
+    @Override
+    public void onReset() {
+        OneSignalObserverController.detachUserJwtInvalidatedCallback(this);
     }
 
     @Override
