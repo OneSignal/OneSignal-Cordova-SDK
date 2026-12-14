@@ -79,6 +79,7 @@ public class OneSignalPush extends CordovaPlugin
     private static final String LOGOUT = "logout";
     private static final String UPDATE_USER_JWT = "updateUserJwt";
     private static final String ADD_USER_JWT_INVALIDATED_LISTENER = "addUserJwtInvalidatedListener";
+    private static final String REMOVE_USER_JWT_INVALIDATED_LISTENER = "removeUserJwtInvalidatedListener";
 
     private static final String ADD_PERMISSION_OBSERVER = "addPermissionObserver";
     private static final String ADD_PUSH_SUBSCRIPTION_OBSERVER = "addPushSubscriptionObserver";
@@ -369,6 +370,7 @@ public class OneSignalPush extends CordovaPlugin
     public boolean init(CallbackContext callbackContext, JSONArray data) {
         if (initDone) {
             Logging.debug("Already initialized the OneSignal Cordova SDK", null);
+            OneSignalObserverController.registerUserJwtInvalidatedListener();
             return true;
         }
 
@@ -394,10 +396,11 @@ public class OneSignalPush extends CordovaPlugin
                     OneSignal.getInAppMessages().addLifecycleListener(this);
                     OneSignal.getInAppMessages().addClickListener(this);
                 }
-                OneSignalObserverController.registerUserJwtInvalidatedListener();
                 // Set last so a throw on the first access lets the next init retry.
                 listenersAdded = true;
             }
+            // Outside the guard: registration fails if native init has not started, so retry each init.
+            OneSignalObserverController.registerUserJwtInvalidatedListener();
 
             CallbackHelper.callbackSuccessBoolean(callbackContext, true);
             return true;
@@ -461,7 +464,7 @@ public class OneSignalPush extends CordovaPlugin
                 break;
 
             case LOGIN:
-                result = OneSignalController.login(data);
+                result = OneSignalController.login(data, callbackContext);
                 break;
 
             case LOGOUT:
@@ -469,11 +472,17 @@ public class OneSignalPush extends CordovaPlugin
                 break;
 
             case UPDATE_USER_JWT:
-                result = OneSignalController.updateUserJwt(data);
+                result = OneSignalController.updateUserJwt(data, callbackContext);
                 break;
 
             case ADD_USER_JWT_INVALIDATED_LISTENER:
                 result = OneSignalObserverController.addUserJwtInvalidatedListener(this, callbackContext);
+                break;
+
+            case REMOVE_USER_JWT_INVALIDATED_LISTENER:
+                OneSignalObserverController.removeUserJwtInvalidatedListener(this);
+                callbackContext.success();
+                result = true;
                 break;
 
             case ADD_PERMISSION_OBSERVER:
@@ -767,6 +776,12 @@ public class OneSignalPush extends CordovaPlugin
         json.put("notification", serializeNotification(event.getNotification()));
         json.put("result", clickResultJson);
         return json;
+    }
+
+    // A page reload drops the JS callback but keeps this plugin instance.
+    @Override
+    public void onReset() {
+        OneSignalObserverController.detachUserJwtInvalidatedCallback(this);
     }
 
     @Override

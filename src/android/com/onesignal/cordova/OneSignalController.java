@@ -57,28 +57,36 @@ public class OneSignalController {
         }
     }
 
-    public static boolean login(JSONArray data) {
+    // Native treats an empty value or one containing a NUL as missing and stores nothing.
+    private static boolean isUsableJwtArg(String value) {
+        return value != null && !value.isEmpty() && value.indexOf('\u0000') < 0;
+    }
+
+    public static boolean login(JSONArray data, CallbackContext callbackContext) {
         try {
             // getString coerces JSON null and numbers to text, so only real strings pass.
             String externalId = data.opt(0) instanceof String ? data.getString(0) : null;
             String jwt = data.opt(1) instanceof String ? data.getString(1) : null;
             OneSignal.login(externalId, jwt);
-            if (jwt != null && !jwt.isEmpty()) {
+            if (isUsableJwtArg(jwt)) {
                 OneSignalObserverController.clearPendingJwtInvalidated(externalId);
             }
             return true;
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
+        } catch (IllegalStateException e) {
+            CallbackHelper.callbackError(callbackContext, e.getMessage());
+            return true;
         }
     }
 
-    public static boolean updateUserJwt(JSONArray data) {
+    public static boolean updateUserJwt(JSONArray data, CallbackContext callbackContext) {
         try {
             String externalId = data.opt(0) instanceof String ? data.getString(0) : null;
             String token = data.opt(1) instanceof String ? data.getString(1) : null;
-            // Native ignores a blank token, so keep any held invalidation for this user.
-            if (externalId == null || externalId.isEmpty() || token == null || token.isEmpty()) {
+            // Native ignores an unusable value, so keep any held invalidation for this user.
+            if (!isUsableJwtArg(externalId) || !isUsableJwtArg(token)) {
                 Logging.error("updateUserJwt: externalId and token must be non-empty", null);
                 return true;
             }
@@ -88,6 +96,9 @@ public class OneSignalController {
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
+        } catch (IllegalStateException e) {
+            CallbackHelper.callbackError(callbackContext, e.getMessage());
+            return true;
         }
     }
 
