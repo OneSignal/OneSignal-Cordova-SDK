@@ -76,7 +76,13 @@ export class OneSignalPlugin {
    */
   login(externalId: string, jwt?: string): void {
     const args = jwt ? [externalId, jwt] : [externalId];
-    window.cordova.exec(noop, noop, 'OneSignalPush', 'login', args);
+    window.cordova.exec(
+      noop,
+      (error: unknown) => console.error('[OneSignal] login failed', error),
+      'OneSignalPush',
+      'login',
+      args,
+    );
   }
 
   /**
@@ -86,7 +92,13 @@ export class OneSignalPlugin {
    * @returns void
    */
   updateUserJwt(externalId: string, token: string): void {
-    window.cordova.exec(noop, noop, 'OneSignalPush', 'updateUserJwt', [externalId, token]);
+    window.cordova.exec(
+      noop,
+      (error: unknown) => console.error('[OneSignal] updateUserJwt failed', error),
+      'OneSignalPush',
+      'updateUserJwt',
+      [externalId, token],
+    );
   }
 
   /**
