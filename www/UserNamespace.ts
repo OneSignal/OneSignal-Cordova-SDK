@@ -207,8 +207,9 @@ export default class User {
    * Add a callback for a User event.
    * - `change`: the OneSignal User state changed.
    * - `userJwtInvalidated`: the JWT for `externalId` was rejected or expired. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`.
-   *   Removing the last listener releases the native subscription; the next add delivers
-   *   what was held, so handlers should tolerate the same `externalId` again.
+   *   Each `externalId` stays pending until a token is stored for it, and every new native
+   *   subscription (the first add, after a reload, or after the last listener was removed)
+   *   replays all pending ones, so handlers should tolerate the same `externalId` again.
    * Later subscribers share one native bridge subscription per event.
    */
   addEventListener<K extends UserEventName>(
@@ -270,8 +271,8 @@ export default class User {
         this._jwtInvalidatedListeners,
         listener as (event: UserJwtInvalidatedEvent) => void,
       );
-      // Once the release reaches native, Android holds new events and iOS keeps asks pending;
-      // the next add delivers them. An event already posted to JS before then is dropped.
+      // Asks stay pending natively and the next add replays them. An event already posted to JS
+      // reaches only the listeners present when it arrives.
       if (this._jwtInvalidatedListeners.length === 0 && this._hasRegisteredJwtInvalidatedListener) {
         this._hasRegisteredJwtInvalidatedListener = false;
         window.cordova.exec(noop, noop, 'OneSignalPush', 'removeUserJwtInvalidatedListener', []);

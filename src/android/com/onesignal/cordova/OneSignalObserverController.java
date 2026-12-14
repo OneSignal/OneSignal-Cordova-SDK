@@ -10,8 +10,8 @@ import com.onesignal.user.state.UserState;
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver;
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState;
 import com.onesignal.user.subscriptions.PushSubscriptionState;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import org.apache.cordova.CallbackContext;
 import org.apache.cordova.PluginResult;
 import org.json.JSONException;
@@ -29,9 +29,9 @@ public class OneSignalObserverController {
     private static CallbackContext jsUserJwtInvalidatedCallBack;
     private static Object jsUserJwtInvalidatedOwner;
     private static IUserJwtInvalidatedListener userJwtInvalidatedListener;
-    // Android only delivers to listeners registered when the 401 lands, unlike iOS which replays.
-    // Hold the latest event per user until JS subscribes so both platforms behave the same.
-    private static final Map<String, UserJwtInvalidatedEvent> pendingJwtInvalidated = new LinkedHashMap<>();
+    // Android only delivers to listeners registered when the 401 lands. To match the iOS SDK, each
+    // externalId stays held until a token is stored for it and is replayed on every subscribe.
+    private static final Set<String> pendingJwtInvalidated = new LinkedHashSet<>();
 
     public static boolean addPermissionObserver(CallbackContext callbackContext) {
         jsPermissionObserverCallBack = callbackContext;
@@ -110,11 +110,10 @@ public class OneSignalObserverController {
             @Override
             public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
                 synchronized (pendingJwtInvalidated) {
-                    if (jsUserJwtInvalidatedCallBack == null) {
-                        pendingJwtInvalidated.put(event.getExternalId(), event);
-                        return;
+                    pendingJwtInvalidated.add(event.getExternalId());
+                    if (jsUserJwtInvalidatedCallBack != null) {
+                        sendUserJwtInvalidated(jsUserJwtInvalidatedCallBack, event.getExternalId());
                     }
-                    sendUserJwtInvalidated(jsUserJwtInvalidatedCallBack, event);
                 }
             }
         };
@@ -127,7 +126,7 @@ public class OneSignalObserverController {
         userJwtInvalidatedListener = listener;
     }
 
-    // Detaching makes new events wait for the next subscribe. The native listener and held events
+    // Detaching makes new events wait for the next subscribe. The native listener and held ids
     // outlive the plugin instance: native does not replay, and init is a no-op after the first one,
     // so a new instance could not re-register. Only the owner detaches, since on a configuration
     // change the new page subscribes before the old one is destroyed.
@@ -157,10 +156,9 @@ public class OneSignalObserverController {
         synchronized (pendingJwtInvalidated) {
             jsUserJwtInvalidatedCallBack = callbackContext;
             jsUserJwtInvalidatedOwner = owner;
-            for (UserJwtInvalidatedEvent event : pendingJwtInvalidated.values()) {
-                sendUserJwtInvalidated(callbackContext, event);
+            for (String externalId : pendingJwtInvalidated) {
+                sendUserJwtInvalidated(callbackContext, externalId);
             }
-            pendingJwtInvalidated.clear();
         }
         return true;
     }
@@ -172,10 +170,10 @@ public class OneSignalObserverController {
         }
     }
 
-    private static void sendUserJwtInvalidated(CallbackContext callbackContext, UserJwtInvalidatedEvent event) {
+    private static void sendUserJwtInvalidated(CallbackContext callbackContext, String externalId) {
         try {
             JSONObject hash = new JSONObject();
-            hash.put("externalId", event.getExternalId());
+            hash.put("externalId", externalId);
             CallbackHelper.callbackSuccess(callbackContext, hash);
         } catch (JSONException e) {
             e.printStackTrace();

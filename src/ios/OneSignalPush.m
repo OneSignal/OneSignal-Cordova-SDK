@@ -518,6 +518,12 @@ static BOOL inAppMessagesAvailable(void) {
   // A replay queued before a release can land after it; the ask stays pending
   // and the next subscribe replays it.
   if (userJwtInvalidatedCallbackId == nil) {
+    [OneSignalLog
+        onesignalLog:ONE_S_LL_VERBOSE
+             message:[NSString stringWithFormat:
+                                   @"OneSignal (objc): skipped JWT invalidated "
+                                   @"replay for %@ with no listener",
+                                   event.externalId]];
     return;
   }
   successCallback(userJwtInvalidatedCallbackId,
