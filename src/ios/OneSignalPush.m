@@ -515,6 +515,11 @@ static BOOL inAppMessagesAvailable(void) {
 }
 
 - (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *)event {
+  // A replay queued before a release can land after it; the ask stays pending
+  // and the next subscribe replays it.
+  if (userJwtInvalidatedCallbackId == nil) {
+    return;
+  }
   successCallback(userJwtInvalidatedCallbackId,
                   @{@"externalId" : event.externalId});
 }

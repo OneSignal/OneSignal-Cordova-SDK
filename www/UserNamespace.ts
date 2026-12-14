@@ -207,8 +207,9 @@ export default class User {
    * Add a callback for a User event.
    * - `change`: the OneSignal User state changed.
    * - `userJwtInvalidated`: the JWT for `externalId` was rejected or expired. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`.
-   * The native bridge subscription is registered once per event per namespace instance;
-   * subsequent subscribers append to the local list to avoid orphaned handlers.
+   *   Removing the last listener releases the native subscription; the next add delivers
+   *   what was held, so handlers should tolerate the same `externalId` again.
+   * Later subscribers share one native bridge subscription per event.
    */
   addEventListener<K extends UserEventName>(
     event: K,
@@ -269,8 +270,8 @@ export default class User {
         this._jwtInvalidatedListeners,
         listener as (event: UserJwtInvalidatedEvent) => void,
       );
-      // Without a bridge listener, Android holds new events and iOS keeps asks pending; the next
-      // add delivers them.
+      // Once the release reaches native, Android holds new events and iOS keeps asks pending;
+      // the next add delivers them. An event already posted to JS before then is dropped.
       if (this._jwtInvalidatedListeners.length === 0 && this._hasRegisteredJwtInvalidatedListener) {
         this._hasRegisteredJwtInvalidatedListener = false;
         window.cordova.exec(noop, noop, 'OneSignalPush', 'removeUserJwtInvalidatedListener', []);
