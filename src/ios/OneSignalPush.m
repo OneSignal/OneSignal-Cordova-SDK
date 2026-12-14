@@ -486,19 +486,46 @@ static BOOL inAppMessagesAvailable(void) {
   [OneSignal updateUserJwt:externalId withToken:token];
 }
 
-// Registered on the first JS listener rather than at init: native replays any
-// pending invalidation to a newly added listener, so nothing is lost before JS
-// subscribes. The plugin instance is retained by Cordova, which keeps this
-// weakly held listener alive.
+// Registered on JS subscribe rather than at init: native replays pending
+// invalidations to a newly added listener, so the bridge holds no events of its
+// own. Re-added on every subscribe because a page reload drops the JS callback
+// while this listener stays registered. The plugin instance is retained by
+// Cordova, which keeps this weakly held listener alive.
 - (void)addUserJwtInvalidatedListener:(CDVInvokedUrlCommand *)command {
-  bool handlerNotSet = userJwtInvalidatedCallbackId == nil;
+  [OneSignal removeUserJwtInvalidatedListener:self];
   userJwtInvalidatedCallbackId = command.callbackId;
-  if (handlerNotSet) {
-    [OneSignal addUserJwtInvalidatedListener:self];
+  [OneSignal addUserJwtInvalidatedListener:self];
+}
+
+// Without a native listener, asks stay pending until the next subscribe. A
+// final NO_RESULT without keepCallback makes cordova.js drop the JS callback.
+- (void)removeUserJwtInvalidatedListener:(CDVInvokedUrlCommand *)command {
+  [OneSignal removeUserJwtInvalidatedListener:self];
+  if (userJwtInvalidatedCallbackId != nil) {
+    CDVPluginResult *result =
+        [CDVPluginResult resultWithStatus:CDVCommandStatus_NO_RESULT];
+    [result setKeepCallbackAsBool:NO];
+    [self.commandDelegate sendPluginResult:result
+                                callbackId:userJwtInvalidatedCallbackId];
+    userJwtInvalidatedCallbackId = nil;
   }
+  [self.commandDelegate
+      sendPluginResult:[CDVPluginResult resultWithStatus:CDVCommandStatus_OK]
+            callbackId:command.callbackId];
 }
 
 - (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *)event {
+  // A replay queued before a release can land after it; the ask stays pending
+  // and the next subscribe replays it.
+  if (userJwtInvalidatedCallbackId == nil) {
+    [OneSignalLog
+        onesignalLog:ONE_S_LL_VERBOSE
+             message:[NSString stringWithFormat:
+                                   @"OneSignal (objc): skipped JWT invalidated "
+                                   @"replay for %@ with no listener",
+                                   event.externalId]];
+    return;
+  }
   successCallback(userJwtInvalidatedCallbackId,
                   @{@"externalId" : event.externalId});
 }

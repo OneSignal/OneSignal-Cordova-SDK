@@ -206,9 +206,11 @@ export default class User {
   /**
    * Add a callback for a User event.
    * - `change`: the OneSignal User state changed.
-   * - `userJwtInvalidated`: the JWT for `externalId` was rejected or expired. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`.
-   * The native bridge subscription is registered once per event per namespace instance;
-   * subsequent subscribers append to the local list to avoid orphaned handlers.
+   * - `userJwtInvalidated`: the SDK needs a JWT for `externalId`, because the current one was rejected or expired, or on iOS because a login gave none. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`.
+   *   Each `externalId` stays pending until a token is stored for it, and every new native
+   *   subscription (the first add, after a reload, or after the last listener was removed)
+   *   replays all pending ones, so handlers should tolerate the same `externalId` again.
+   * Later subscribers share one native bridge subscription per event.
    */
   addEventListener<K extends UserEventName>(
     event: K,
@@ -236,9 +238,17 @@ export default class User {
         const jwtInvalidatedProcessor = (payload: UserJwtInvalidatedEvent) => {
           invokeListeners(this._jwtInvalidatedListeners, payload);
         };
+        // A failed registration lets a later add retry.
+        const onRegisterError = (error: unknown) => {
+          console.error(
+            '[OneSignal] userJwtInvalidated: native listener registration failed',
+            error,
+          );
+          this._hasRegisteredJwtInvalidatedListener = false;
+        };
         window.cordova.exec(
           jwtInvalidatedProcessor,
-          noop,
+          onRegisterError,
           'OneSignalPush',
           'addUserJwtInvalidatedListener',
           [],
@@ -261,6 +271,12 @@ export default class User {
         this._jwtInvalidatedListeners,
         listener as (event: UserJwtInvalidatedEvent) => void,
       );
+      // Asks stay pending natively and the next add replays them. An event already posted to JS
+      // reaches only the listeners present when it arrives.
+      if (this._jwtInvalidatedListeners.length === 0 && this._hasRegisteredJwtInvalidatedListener) {
+        this._hasRegisteredJwtInvalidatedListener = false;
+        window.cordova.exec(noop, noop, 'OneSignalPush', 'removeUserJwtInvalidatedListener', []);
+      }
     }
   }
 
