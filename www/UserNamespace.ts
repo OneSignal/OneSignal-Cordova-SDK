@@ -206,7 +206,7 @@ export default class User {
   /**
    * Add a callback for a User event.
    * - `change`: the OneSignal User state changed.
-   * - `userJwtInvalidated`: the JWT for `externalId` was rejected or expired. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`.
+   * - `userJwtInvalidated`: the SDK needs a JWT for `externalId`, because the current one was rejected or expired, or on iOS because a login gave none. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`.
    *   Each `externalId` stays pending until a token is stored for it, and every new native
    *   subscription (the first add, after a reload, or after the last listener was removed)
    *   replays all pending ones, so handlers should tolerate the same `externalId` again.
