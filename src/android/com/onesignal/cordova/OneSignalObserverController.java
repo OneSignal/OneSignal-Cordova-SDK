@@ -3,6 +3,7 @@ package com.onesignal.cordova;
 import com.onesignal.IUserJwtInvalidatedListener;
 import com.onesignal.OneSignal;
 import com.onesignal.UserJwtInvalidatedEvent;
+import com.onesignal.debug.internal.logging.Logging;
 import com.onesignal.notifications.IPermissionObserver;
 import com.onesignal.user.state.IUserStateObserver;
 import com.onesignal.user.state.UserChangedState;
@@ -120,16 +121,16 @@ public class OneSignalObserverController {
         try {
             OneSignal.addUserJwtInvalidatedListener(listener);
         } catch (IllegalStateException e) {
-            // Native throws before init has started; init registers once it runs.
+            // Native throws before init has started; the next init retries.
+            Logging.debug("JWT invalidated listener deferred until OneSignal is initialized", null);
             return;
         }
         userJwtInvalidatedListener = listener;
     }
 
     // Detaching makes new events wait for the next subscribe. The native listener and held ids
-    // outlive the plugin instance: native does not replay, and init is a no-op after the first one,
-    // so a new instance could not re-register. Only the owner detaches, since on a configuration
-    // change the new page subscribes before the old one is destroyed.
+    // outlive the plugin instance because native does not replay. Only the owner detaches, since
+    // on a configuration change the new page subscribes before the old one is destroyed.
     public static void detachUserJwtInvalidatedCallback(Object owner) {
         synchronized (pendingJwtInvalidated) {
             if (jsUserJwtInvalidatedOwner != owner) return;

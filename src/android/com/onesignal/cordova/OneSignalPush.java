@@ -370,6 +370,7 @@ public class OneSignalPush extends CordovaPlugin
     public boolean init(CallbackContext callbackContext, JSONArray data) {
         if (initDone) {
             Logging.debug("Already initialized the OneSignal Cordova SDK", null);
+            OneSignalObserverController.registerUserJwtInvalidatedListener();
             return true;
         }
 
@@ -395,10 +396,11 @@ public class OneSignalPush extends CordovaPlugin
                     OneSignal.getInAppMessages().addLifecycleListener(this);
                     OneSignal.getInAppMessages().addClickListener(this);
                 }
-                OneSignalObserverController.registerUserJwtInvalidatedListener();
                 // Set last so a throw on the first access lets the next init retry.
                 listenersAdded = true;
             }
+            // Outside the guard: registration fails if native init has not started, so retry each init.
+            OneSignalObserverController.registerUserJwtInvalidatedListener();
 
             CallbackHelper.callbackSuccessBoolean(callbackContext, true);
             return true;
@@ -462,7 +464,7 @@ public class OneSignalPush extends CordovaPlugin
                 break;
 
             case LOGIN:
-                result = OneSignalController.login(data);
+                result = OneSignalController.login(data, callbackContext);
                 break;
 
             case LOGOUT:
@@ -470,7 +472,7 @@ public class OneSignalPush extends CordovaPlugin
                 break;
 
             case UPDATE_USER_JWT:
-                result = OneSignalController.updateUserJwt(data);
+                result = OneSignalController.updateUserJwt(data, callbackContext);
                 break;
 
             case ADD_USER_JWT_INVALIDATED_LISTENER:

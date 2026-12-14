@@ -157,6 +157,17 @@ describe('OneSignalPlugin', () => {
     );
   });
 
+  test.each(['login', 'updateUserJwt'] as const)('should log a native %s error', (api) => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    if (api === 'login') plugin.login('test-user-123', 'test-jwt');
+    else plugin.updateUserJwt('test-user-123', 'test-jwt');
+    const onError = vi.mocked(window.cordova.exec).mock.lastCall?.[1];
+    onError?.('not initialized');
+
+    expect(errorSpy).toHaveBeenCalledWith(`[OneSignal] ${api} failed`, 'not initialized');
+    errorSpy.mockRestore();
+  });
+
   test('should call cordova.exec for logout', () => {
     plugin.logout();
 
