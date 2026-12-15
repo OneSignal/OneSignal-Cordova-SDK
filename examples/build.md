@@ -250,6 +250,8 @@ All listeners are removed in the `useEffect` cleanup.
 - `PreferencesService` wraps `localStorage`
 - Selected language code is persisted for display only; the SDK keeps its own language across launches
 - The JWT from Login and Update User JWT is cached for the signed user fetch. It's cleared on logout, and when the stored user's JWT is invalidated
+- Login writes the external ID and JWT before calling `OneSignal.login`, since the user change can arrive right after and its fetch reads them back
+- A same-user login and Update User JWT for the stored user replace the aliases, tags, emails and SMS lists from the response. Other fetches merge into them
 - Update User JWT for the stored user refetches, except while the user has no OneSignal ID (a login whose Create User was held on a 401); the user change listener fetches once native sends it
 - Triggers list (`triggersList`) is NOT persisted
 
@@ -265,7 +267,7 @@ All listeners are removed in the `useEffect` cleanup.
 
 - Rows: Status (Logged In / Anonymous), External ID, Language.
 - Language is an `IonSelect` (`interface="popover"`, test id `user_language_dropdown`) with "Device Default" (code `''`) first, then the same language list as the Android/iOS demos. Selecting calls `OneSignal.User.setLanguage(code)`; the empty code resets the SDK to the device locale language.
-- Logout, and login as a different user, reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
+- Logout and login (including a same-user login) reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
 - The JWT UI (Login dialog's JWT field, Update User JWT) always shows; this demo has no `SHOW_JWT` flag. Login With Profile isn't available yet.
 
 ### Push Section
