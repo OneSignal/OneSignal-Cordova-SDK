@@ -75,7 +75,9 @@ export class OneSignalPlugin {
    * @returns void
    */
   login(externalId: string, jwt?: string): void {
-    const args = jwt ? [externalId, jwt] : [externalId];
+    // Native Android stores a JWT containing a NUL, and every request then fails before it is sent,
+    // so native never asks for a new one.
+    const args = jwt && !jwt.includes('\u0000') ? [externalId, jwt] : [externalId];
     window.cordova.exec(
       noop,
       (error: unknown) => console.error('[OneSignal] login failed', error),

@@ -57,7 +57,7 @@ public class OneSignalController {
         }
     }
 
-    // Native treats an empty value or one containing a NUL as missing and stores nothing.
+    // Native updateUserJwt drops an empty value or one containing a NUL. JS leaves out such a login JWT.
     private static boolean isUsableJwtArg(String value) {
         return value != null && !value.isEmpty() && value.indexOf('\u0000') < 0;
     }
