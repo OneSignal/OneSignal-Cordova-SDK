@@ -250,6 +250,7 @@ All listeners are removed in the `useEffect` cleanup.
 - `PreferencesService` wraps `localStorage`
 - Selected language code is persisted for display only; the SDK keeps its own language across launches
 - The JWT from Login and Update User JWT is cached for the signed user fetch. It's cleared on logout, and when the stored user's JWT is invalidated
+- Update User JWT for the stored user refetches, except while the user has no OneSignal ID (a login whose Create User was held on a 401); the user change listener fetches once native sends it
 - Triggers list (`triggersList`) is NOT persisted
 
 ---
