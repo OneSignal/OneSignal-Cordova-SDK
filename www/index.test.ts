@@ -121,6 +121,18 @@ describe('OneSignalPlugin', () => {
     );
   });
 
+  test('should omit a JWT containing a NUL from native login', () => {
+    plugin.login('test-user-123', 'a\u0000b');
+
+    expect(window.cordova.exec).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      'OneSignalPush',
+      'login',
+      ['test-user-123'],
+    );
+  });
+
   test('should omit an empty JWT from native login', () => {
     plugin.login('test-user-123', '');
 
