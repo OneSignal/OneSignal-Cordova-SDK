@@ -250,6 +250,10 @@ All listeners are removed in the `useEffect` cleanup.
 - `PreferencesService` wraps `localStorage`
 - Selected language code is persisted for display only; the SDK keeps its own language across launches
 - The JWT from Login and Update User JWT is cached for the signed user fetch. It's cleared on logout, and when the stored user's JWT is invalidated
+- Login writes the external ID and JWT before calling `OneSignal.login`, since the user change can arrive right after and its fetch reads them back. A same-user login without a JWT keeps the cached one, as native keeps its token
+- Fetches merge into the aliases, tags, emails and SMS lists. Writes held while the JWT was invalid can still be queued when a refetch returns, and replacing would drop them until the next login. A server value wins for an existing key, and a refetch never drops a row the server stopped returning; a switch to another user clears the lists first
+- Every login, Update User JWT for the stored user, the user change listener and the initial load call `fetchUserDataFromApi`, the only place that sets and clears the loading state. It uses the signed `external_id` lookup when the stored user has a JWT, otherwise native's OneSignal ID, and skips the GET when there is neither yet or when native's external ID differs from the stored one (without privacy consent native ignores `login`). The signed lookup needs no OneSignal ID, so a returning user with a JWT loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the user change listener fetches once native sends it
+- An email or SMS removed right after a login with a JWT, before native has fetched the user, can still be on the server: the signed GET can list it before native's subscription store has it, and native skips removing a subscription it does not have. A refetch cannot tell this apart from a normal remove the server has not processed yet
 - Triggers list (`triggersList`) is NOT persisted
 
 ---
@@ -264,7 +268,8 @@ All listeners are removed in the `useEffect` cleanup.
 
 - Rows: Status (Logged In / Anonymous), External ID, Language.
 - Language is an `IonSelect` (`interface="popover"`, test id `user_language_dropdown`) with "Device Default" (code `''`) first, then the same language list as the Android/iOS demos. Selecting calls `OneSignal.User.setLanguage(code)`; the empty code resets the SDK to the device locale language.
-- Logout, and login as a different user, reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
+- Logout and login (including a same-user login) reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
+- User fetch failures go to the on-screen log (`log.error`) with the lookup (`external_id <id>` or `onesignal_id <id>`) and the status or error; the bearer JWT is never logged
 - The JWT UI (Login dialog's JWT field, Update User JWT) always shows; this demo has no `SHOW_JWT` flag. Login With Profile isn't available yet.
 
 ### Push Section
