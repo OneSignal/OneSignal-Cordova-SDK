@@ -3,7 +3,13 @@ import { CapacitorHttp } from '@capacitor/core';
 import { NotificationType } from '../models/NotificationType';
 import { userDataFromJson } from '../models/UserData';
 import type { UserData } from '../models/UserData';
+import { log } from './LogService';
 import { getNotificationResponseDisposition } from './NotificationResponse';
+
+export type UserLookup = { onesignalId: string } | { externalId: string; jwt: string };
+
+const describeLookup = (lookup: UserLookup) =>
+  'jwt' in lookup ? `external_id ${lookup.externalId}` : `onesignal_id ${lookup.onesignalId}`;
 
 export const API_KEY = import.meta.env.VITE_ONESIGNAL_API_KEY?.trim();
 const ANDROID_CHANNEL_ID = import.meta.env.VITE_ONESIGNAL_ANDROID_CHANNEL_ID as string | undefined;
@@ -174,9 +180,7 @@ class OneSignalApiService {
   }
 
   /** A JWT selects the signed external_id lookup that Identity Verification apps require. */
-  async fetchUser(
-    lookup: { onesignalId: string } | { externalId: string; jwt: string },
-  ): Promise<UserData | null> {
+  async fetchUser(lookup: UserLookup): Promise<UserData | null> {
     try {
       const base = `https://api.onesignal.com/apps/${this.appId}/users/by`;
       const { url, headers } =
@@ -187,13 +191,18 @@ class OneSignalApiService {
             }
           : { url: `${base}/onesignal_id/${lookup.onesignalId}`, headers: {} };
       const response = await CapacitorHttp.get({ url, headers });
+      if (response.status === 404 && 'jwt' in lookup) {
+        // Create User is still held; the user change listener fetches once it lands.
+        log.info(`Fetch user by ${describeLookup(lookup)}: not created yet`);
+        return null;
+      }
       if (response.status < 200 || response.status >= 300) {
-        console.warn(`fetchUser failed: ${response.status}`);
+        log.error(`Fetch user by ${describeLookup(lookup)} failed: ${response.status}`);
         return null;
       }
       return userDataFromJson(response.data as Record<string, unknown>);
     } catch (err) {
-      console.error(`fetchUser error: ${String(err)}`);
+      log.error(`Fetch user by ${describeLookup(lookup)} error: ${String(err)}`);
       return null;
     }
   }
