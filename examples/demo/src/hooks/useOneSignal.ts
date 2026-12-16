@@ -238,7 +238,7 @@ export function useOneSignal(): UseOneSignalReturn {
       }
       setExternalUserId(externalId ?? userData.externalId);
     } catch (err) {
-      console.error(`Fetch user error: ${String(err)}`);
+      log.error(`Fetch user error: ${String(err)}`);
     } finally {
       if (requestSequenceRef.current === requestId) {
         setIsLoading(false);
@@ -444,6 +444,7 @@ export function useOneSignal(): UseOneSignalReturn {
       log.info(`Logged in as: ${nextExternalUserId}`);
       // Same as updateUserJwt: no OneSignal ID means Create User is still held.
       if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
+      else setIsLoading(false);
       return;
     }
 
