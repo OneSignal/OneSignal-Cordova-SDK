@@ -250,9 +250,10 @@ All listeners are removed in the `useEffect` cleanup.
 - `PreferencesService` wraps `localStorage`
 - Selected language code is persisted for display only; the SDK keeps its own language across launches
 - The JWT from Login and Update User JWT is cached for the signed user fetch. It's cleared on logout, and when the stored user's JWT is invalidated
-- Login writes the external ID and JWT before calling `OneSignal.login`, since the user change can arrive right after and its fetch reads them back
-- Fetches merge into the aliases, tags, emails and SMS lists. Writes held while the JWT was invalid can still be queued when a refetch returns, and replacing would drop them until the next login
-- A login with a JWT, a same-user login and Update User JWT for the stored user fetch right away. The signed `external_id` lookup needs no OneSignal ID, so a returning user loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the user change listener fetches once native sends it. `userJwtInvalidated` for the stored user clears the loading state
+- Login writes the external ID and JWT before calling `OneSignal.login`, since the user change can arrive right after and its fetch reads them back. A same-user login without a JWT keeps the cached one, as native keeps its token
+- Fetches merge into the aliases, tags, emails and SMS lists. Writes held while the JWT was invalid can still be queued when a refetch returns, and replacing would drop them until the next login. A server value wins for an existing key, and a refetch never drops a row the server stopped returning; a switch to another user clears the lists first
+- Every login, Update User JWT for the stored user, the user change listener and the initial load call `fetchUserDataFromApi`, the only place that sets and clears the loading state. It uses the signed `external_id` lookup when the stored user has a JWT, otherwise native's OneSignal ID, and skips the GET when there is neither yet or when native's external ID differs from the stored one (without privacy consent native ignores `login`). The signed lookup needs no OneSignal ID, so a returning user with a JWT loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the user change listener fetches once native sends it
+- An email or SMS removed right after a login with a JWT, before native has fetched the user, can still be on the server: the signed GET can list it before native's subscription store has it, and native skips removing a subscription it does not have. A refetch cannot tell this apart from a normal remove the server has not processed yet
 - Triggers list (`triggersList`) is NOT persisted
 
 ---

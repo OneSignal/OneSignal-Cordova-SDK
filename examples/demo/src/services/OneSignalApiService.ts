@@ -6,7 +6,7 @@ import type { UserData } from '../models/UserData';
 import { log } from './LogService';
 import { getNotificationResponseDisposition } from './NotificationResponse';
 
-type UserLookup = { onesignalId: string } | { externalId: string; jwt: string };
+export type UserLookup = { onesignalId: string } | { externalId: string; jwt: string };
 
 const describeLookup = (lookup: UserLookup) =>
   'jwt' in lookup ? `external_id ${lookup.externalId}` : `onesignal_id ${lookup.onesignalId}`;
