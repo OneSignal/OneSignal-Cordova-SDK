@@ -199,7 +199,7 @@ export function useOneSignal(): UseOneSignalReturn {
 
   const requestSequenceRef = useRef(0);
 
-  const fetchUserDataFromApi = useCallback(async (replace = false) => {
+  const fetchUserDataFromApi = useCallback(async () => {
     const requestId = requestSequenceRef.current + 1;
     requestSequenceRef.current = requestId;
     setIsLoading(true);
@@ -225,17 +225,12 @@ export function useOneSignal(): UseOneSignalReturn {
 
       if (requestSequenceRef.current !== requestId) return;
 
-      if (replace) {
-        setAliasesList(Object.entries(userData.aliases));
-        setTagsList(Object.entries(userData.tags));
-        setEmailsList(userData.emails);
-        setSmsNumbersList(userData.smsNumbers);
-      } else {
-        setAliasesList((prev) => mergePairs(prev, userData.aliases));
-        setTagsList((prev) => mergePairs(prev, userData.tags));
-        setEmailsList((prev) => mergeUnique(prev, userData.emails));
-        setSmsNumbersList((prev) => mergeUnique(prev, userData.smsNumbers));
-      }
+      // Merge, not replace: writes held while the JWT was invalid can still be queued when this
+      // GET returns, and replacing would drop them from the lists until the next login.
+      setAliasesList((prev) => mergePairs(prev, userData.aliases));
+      setTagsList((prev) => mergePairs(prev, userData.tags));
+      setEmailsList((prev) => mergeUnique(prev, userData.emails));
+      setSmsNumbersList((prev) => mergeUnique(prev, userData.smsNumbers));
       setExternalUserId(externalId ?? userData.externalId);
     } catch (err) {
       log.error(`Fetch user error: ${String(err)}`);
@@ -337,6 +332,8 @@ export function useOneSignal(): UseOneSignalReturn {
       log.show(`JWT invalidated: ${event.externalId}`);
       if (event.externalId === preferences.getExternalUserId()) {
         preferences.setJwt(null);
+        // A login waiting on this user's token gets no user change until a new one is supplied.
+        setIsLoading(false);
       }
     };
 
@@ -442,9 +439,7 @@ export function useOneSignal(): UseOneSignalReturn {
       OneSignal.login(nextExternalUserId, jwt);
       resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
-      // Same as updateUserJwt: no OneSignal ID means Create User is still held.
-      if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
-      else setIsLoading(false);
+      await fetchUserDataFromApi();
       return;
     }
 
@@ -460,6 +455,9 @@ export function useOneSignal(): UseOneSignalReturn {
       setExternalUserId(nextExternalUserId);
       resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
+      // The signed lookup needs no OneSignal ID, so a returning user loads now. iOS sends no user
+      // change when switching back to the last user it reported.
+      if (jwt) void fetchUserDataFromApi();
       // The user 'change' listener runs fetchUserDataFromApi once the new
       // onesignalId is assigned; that call clears isLoading in its finally.
     } catch (err) {
@@ -493,11 +491,7 @@ export function useOneSignal(): UseOneSignalReturn {
     log.info(`Updated JWT for: ${targetExternalUserId}`);
     if (targetExternalUserId !== preferences.getExternalUserId()) return;
     preferences.setJwt(token);
-    // A user whose Create User is still held has no OneSignal ID; the user change listener
-    // fetches once native sends it. Until then, stop the login spinner so a rejected token
-    // doesn't leave it up.
-    if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
-    else setIsLoading(false);
+    await fetchUserDataFromApi();
   };
 
   const setConsentRequired = async (required: boolean) => {

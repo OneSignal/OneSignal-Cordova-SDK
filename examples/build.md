@@ -251,8 +251,8 @@ All listeners are removed in the `useEffect` cleanup.
 - Selected language code is persisted for display only; the SDK keeps its own language across launches
 - The JWT from Login and Update User JWT is cached for the signed user fetch. It's cleared on logout, and when the stored user's JWT is invalidated
 - Login writes the external ID and JWT before calling `OneSignal.login`, since the user change can arrive right after and its fetch reads them back
-- A same-user login and Update User JWT for the stored user replace the aliases, tags, emails and SMS lists from the response. Other fetches merge into them
-- A same-user login and Update User JWT for the stored user refetch, except while the user has no OneSignal ID (a login whose Create User was held on a 401); the user change listener fetches once native sends it, and both clear the loading state meanwhile so a rejected token doesn't leave the spinner up
+- Fetches merge into the aliases, tags, emails and SMS lists. Writes held while the JWT was invalid can still be queued when a refetch returns, and replacing would drop them until the next login
+- A login with a JWT, a same-user login and Update User JWT for the stored user fetch right away. The signed `external_id` lookup needs no OneSignal ID, so a returning user loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the user change listener fetches once native sends it. `userJwtInvalidated` for the stored user clears the loading state
 - Triggers list (`triggersList`) is NOT persisted
 
 ---
