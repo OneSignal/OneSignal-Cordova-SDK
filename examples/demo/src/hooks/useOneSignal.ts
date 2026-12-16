@@ -442,7 +442,8 @@ export function useOneSignal(): UseOneSignalReturn {
       OneSignal.login(nextExternalUserId, jwt);
       resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
-      await fetchUserDataFromApi(true);
+      // Same as updateUserJwt: no OneSignal ID means Create User is still held.
+      if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
       return;
     }
 
@@ -492,8 +493,10 @@ export function useOneSignal(): UseOneSignalReturn {
     if (targetExternalUserId !== preferences.getExternalUserId()) return;
     preferences.setJwt(token);
     // A user whose Create User is still held has no OneSignal ID; the user change listener
-    // fetches once native sends it.
+    // fetches once native sends it. Until then, stop the login spinner so a rejected token
+    // doesn't leave it up.
     if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
+    else setIsLoading(false);
   };
 
   const setConsentRequired = async (required: boolean) => {

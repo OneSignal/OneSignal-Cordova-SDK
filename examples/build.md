@@ -252,7 +252,7 @@ All listeners are removed in the `useEffect` cleanup.
 - The JWT from Login and Update User JWT is cached for the signed user fetch. It's cleared on logout, and when the stored user's JWT is invalidated
 - Login writes the external ID and JWT before calling `OneSignal.login`, since the user change can arrive right after and its fetch reads them back
 - A same-user login and Update User JWT for the stored user replace the aliases, tags, emails and SMS lists from the response. Other fetches merge into them
-- Update User JWT for the stored user refetches, except while the user has no OneSignal ID (a login whose Create User was held on a 401); the user change listener fetches once native sends it
+- A same-user login and Update User JWT for the stored user refetch, except while the user has no OneSignal ID (a login whose Create User was held on a 401); the user change listener fetches once native sends it, and Update User JWT clears the loading state meanwhile
 - Triggers list (`triggersList`) is NOT persisted
 
 ---
