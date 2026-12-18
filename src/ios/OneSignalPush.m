@@ -118,7 +118,7 @@ void processNotificationClicked(OSNotificationClickEvent *event) {
 
 void initOneSignalObject(NSDictionary *launchOptions) {
   OneSignalWrapper.sdkType = @"cordova";
-  OneSignalWrapper.sdkVersion = @"050700";
+  OneSignalWrapper.sdkVersion = @"050701";
   [OneSignal initialize:nil withLaunchOptions:launchOptions];
 }
 

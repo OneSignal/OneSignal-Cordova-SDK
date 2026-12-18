@@ -371,7 +371,7 @@ public class OneSignalPush extends CordovaPlugin
         }
 
         OneSignalWrapper.setSdkType("cordova");
-        OneSignalWrapper.setSdkVersion("050700");
+        OneSignalWrapper.setSdkVersion("050701");
         try {
             // getString coerces JSON null and numbers to text, so only real strings pass.
             String appId = data.opt(0) instanceof String ? data.getString(0) : null;
