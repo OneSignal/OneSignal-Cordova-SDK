@@ -486,13 +486,11 @@ static BOOL inAppMessagesAvailable(void) {
   [OneSignal updateUserJwt:externalId withToken:token];
 }
 
-// Registered on JS subscribe rather than at init: native replays pending
-// invalidations to a newly added listener, so the bridge holds no events of its
-// own. Re-added on every subscribe because a page reload drops the JS callback
-// while this listener stays registered. The plugin instance is retained by
-// Cordova, which keeps this weakly held listener alive.
+// Added on every subscribe: a page reload drops the JS callback while this
+// listener stays registered, and re-adding it gets native's replay of
+// unanswered asks. Cordova retains the plugin, which keeps this weakly held
+// listener alive.
 - (void)addUserJwtInvalidatedListener:(CDVInvokedUrlCommand *)command {
-  [OneSignal removeUserJwtInvalidatedListener:self];
   userJwtInvalidatedCallbackId = command.callbackId;
   [OneSignal addUserJwtInvalidatedListener:self];
 }
@@ -515,17 +513,6 @@ static BOOL inAppMessagesAvailable(void) {
 }
 
 - (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *)event {
-  // A replay queued before a release can land after it; the ask stays pending
-  // and the next subscribe replays it.
-  if (userJwtInvalidatedCallbackId == nil) {
-    [OneSignalLog
-        onesignalLog:ONE_S_LL_VERBOSE
-             message:[NSString stringWithFormat:
-                                   @"OneSignal (objc): skipped JWT invalidated "
-                                   @"replay for %@ with no listener",
-                                   event.externalId]];
-    return;
-  }
   successCallback(userJwtInvalidatedCallbackId,
                   @{@"externalId" : event.externalId});
 }
