@@ -28,6 +28,7 @@ package com.onesignal.cordova;
 
 import com.onesignal.OneSignal;
 import com.onesignal.common.OneSignalWrapper;
+import com.onesignal.cordova.OneSignalObserverController.UserJwtInvalidatedForwarder;
 import com.onesignal.debug.internal.logging.Logging;
 import com.onesignal.inAppMessages.IInAppMessage;
 import com.onesignal.inAppMessages.IInAppMessageClickEvent;
@@ -158,6 +159,10 @@ public class OneSignalPush extends CordovaPlugin
 
     private static boolean initDone;
     private static boolean listenersAdded;
+
+    // Per instance, not static: on a configuration change the new page subscribes before the old
+    // plugin instance is destroyed.
+    private UserJwtInvalidatedForwarder userJwtInvalidatedForwarder;
 
     /**
      * N O T I F I C A T I O N    L I F E C Y C L E
@@ -370,7 +375,6 @@ public class OneSignalPush extends CordovaPlugin
     public boolean init(CallbackContext callbackContext, JSONArray data) {
         if (initDone) {
             Logging.debug("Already initialized the OneSignal Cordova SDK", null);
-            OneSignalObserverController.registerUserJwtInvalidatedListener();
             return true;
         }
 
@@ -399,8 +403,6 @@ public class OneSignalPush extends CordovaPlugin
                 // Set last so a throw on the first access lets the next init retry.
                 listenersAdded = true;
             }
-            // Outside the guard: registration fails if native init has not started, so retry each init.
-            OneSignalObserverController.registerUserJwtInvalidatedListener();
 
             CallbackHelper.callbackSuccessBoolean(callbackContext, true);
             return true;
@@ -464,7 +466,7 @@ public class OneSignalPush extends CordovaPlugin
                 break;
 
             case LOGIN:
-                result = OneSignalController.login(data, callbackContext);
+                result = OneSignalController.login(data);
                 break;
 
             case LOGOUT:
@@ -472,15 +474,16 @@ public class OneSignalPush extends CordovaPlugin
                 break;
 
             case UPDATE_USER_JWT:
-                result = OneSignalController.updateUserJwt(data, callbackContext);
+                result = OneSignalController.updateUserJwt(data);
                 break;
 
             case ADD_USER_JWT_INVALIDATED_LISTENER:
-                result = OneSignalObserverController.addUserJwtInvalidatedListener(this, callbackContext);
+                addUserJwtInvalidatedListener(callbackContext);
+                result = true;
                 break;
 
             case REMOVE_USER_JWT_INVALIDATED_LISTENER:
-                OneSignalObserverController.removeUserJwtInvalidatedListener(this);
+                removeUserJwtInvalidatedListener();
                 callbackContext.success();
                 result = true;
                 break;
@@ -778,15 +781,36 @@ public class OneSignalPush extends CordovaPlugin
         return json;
     }
 
+    // A fresh native listener per subscribe gets native's replay of unanswered asks.
+    private synchronized void addUserJwtInvalidatedListener(CallbackContext callbackContext) {
+        detachUserJwtInvalidatedListener();
+        userJwtInvalidatedForwarder = new UserJwtInvalidatedForwarder(callbackContext);
+        OneSignal.addUserJwtInvalidatedListener(userJwtInvalidatedForwarder);
+    }
+
+    private synchronized void removeUserJwtInvalidatedListener() {
+        UserJwtInvalidatedForwarder forwarder = detachUserJwtInvalidatedListener();
+        if (forwarder != null) forwarder.closeCallback();
+    }
+
+    private synchronized UserJwtInvalidatedForwarder detachUserJwtInvalidatedListener() {
+        UserJwtInvalidatedForwarder forwarder = userJwtInvalidatedForwarder;
+        if (forwarder != null) {
+            OneSignal.removeUserJwtInvalidatedListener(forwarder);
+            userJwtInvalidatedForwarder = null;
+        }
+        return forwarder;
+    }
+
     // A page reload drops the JS callback but keeps this plugin instance.
     @Override
     public void onReset() {
-        OneSignalObserverController.detachUserJwtInvalidatedCallback(this);
+        detachUserJwtInvalidatedListener();
     }
 
     @Override
     public void onDestroy() {
-        OneSignalObserverController.detachUserJwtInvalidatedCallback(this);
+        detachUserJwtInvalidatedListener();
         if (!listenersAdded) {
             Logging.debug("OneSignal Cordova SDK listeners not added yet. Could not remove listeners.", null);
             return;
