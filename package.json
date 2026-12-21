@@ -1,7 +1,7 @@
 {
   "name": "onesignal-cordova-plugin",
   "version": "5.7.1",
-  "description": "OneSignal is a customer engagement platform for email, push, SMS, and in-app messages. This plugin adds push notifications, in-app messages, and Live Activities to Cordova and Ionic apps.",
+  "description": "OneSignal is a customer engagement platform for email, push, SMS, and in-app messages. This plugin adds the OneSignal SDK to your Cordova or Ionic app.",
   "keywords": [
     "adm",
     "apns",
