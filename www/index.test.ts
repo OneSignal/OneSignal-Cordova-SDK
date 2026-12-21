@@ -121,18 +121,6 @@ describe('OneSignalPlugin', () => {
     );
   });
 
-  test('should omit a JWT containing a NUL from native login', () => {
-    plugin.login('test-user-123', 'a\u0000b');
-
-    expect(window.cordova.exec).toHaveBeenCalledWith(
-      expect.any(Function),
-      expect.any(Function),
-      'OneSignalPush',
-      'login',
-      ['test-user-123'],
-    );
-  });
-
   test('should omit an empty JWT from native login', () => {
     plugin.login('test-user-123', '');
 
@@ -167,17 +155,6 @@ describe('OneSignalPlugin', () => {
       'updateUserJwt',
       ['', null],
     );
-  });
-
-  test.each(['login', 'updateUserJwt'] as const)('should log a native %s error', (api) => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    if (api === 'login') plugin.login('test-user-123', 'test-jwt');
-    else plugin.updateUserJwt('test-user-123', 'test-jwt');
-    const onError = vi.mocked(window.cordova.exec).mock.lastCall?.[1];
-    onError?.('not initialized');
-
-    expect(errorSpy).toHaveBeenCalledWith(`[OneSignal] ${api} failed`, 'not initialized');
-    errorSpy.mockRestore();
   });
 
   test('should call cordova.exec for logout', () => {

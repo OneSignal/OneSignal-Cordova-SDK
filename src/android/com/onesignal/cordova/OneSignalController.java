@@ -3,7 +3,6 @@ package com.onesignal.cordova;
 import com.onesignal.Continue;
 import com.onesignal.OneSignal;
 import com.onesignal.debug.LogLevel;
-import com.onesignal.debug.internal.logging.Logging;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -57,48 +56,28 @@ public class OneSignalController {
         }
     }
 
-    // Native updateUserJwt drops an empty value or one containing a NUL. JS leaves out such a login JWT.
-    private static boolean isUsableJwtArg(String value) {
-        return value != null && !value.isEmpty() && value.indexOf('\u0000') < 0;
-    }
-
-    public static boolean login(JSONArray data, CallbackContext callbackContext) {
+    public static boolean login(JSONArray data) {
         try {
             // getString coerces JSON null and numbers to text, so only real strings pass.
             String externalId = data.opt(0) instanceof String ? data.getString(0) : null;
             String jwt = data.opt(1) instanceof String ? data.getString(1) : null;
             OneSignal.login(externalId, jwt);
-            if (isUsableJwtArg(jwt)) {
-                OneSignalObserverController.clearPendingJwtInvalidated(externalId);
-            }
             return true;
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
-        } catch (IllegalStateException e) {
-            CallbackHelper.callbackError(callbackContext, e.getMessage());
-            return true;
         }
     }
 
-    public static boolean updateUserJwt(JSONArray data, CallbackContext callbackContext) {
+    public static boolean updateUserJwt(JSONArray data) {
         try {
             String externalId = data.opt(0) instanceof String ? data.getString(0) : null;
             String token = data.opt(1) instanceof String ? data.getString(1) : null;
-            // Native ignores an unusable value, so keep any held invalidation for this user.
-            if (!isUsableJwtArg(externalId) || !isUsableJwtArg(token)) {
-                Logging.error("updateUserJwt: externalId and token must be non-empty", null);
-                return true;
-            }
             OneSignal.updateUserJwt(externalId, token);
-            OneSignalObserverController.clearPendingJwtInvalidated(externalId);
             return true;
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
-        } catch (IllegalStateException e) {
-            CallbackHelper.callbackError(callbackContext, e.getMessage());
-            return true;
         }
     }
 

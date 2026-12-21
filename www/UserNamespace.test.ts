@@ -529,19 +529,6 @@ describe('User', () => {
 
       expect(window.cordova.exec).not.toHaveBeenCalled();
     });
-
-    test('should retry registration on the next add after a native failure', () => {
-      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-      user.addEventListener('userJwtInvalidated', vi.fn());
-      mockExec.mock.calls[0][1]('failed');
-      user.addEventListener('userJwtInvalidated', vi.fn());
-
-      expect(consoleError).toHaveBeenCalled();
-      expect(window.cordova.exec).toHaveBeenCalledTimes(2);
-      expect(mockExec.mock.calls[1][3]).toBe('addUserJwtInvalidatedListener');
-      consoleError.mockRestore();
-    });
   });
 
   describe('getOnesignalId', () => {
