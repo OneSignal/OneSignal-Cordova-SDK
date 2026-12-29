@@ -37,7 +37,6 @@ import oneSignalLogo from '../assets/onesignal_logo.svg';
 App icon generation:
 
 ```bash
-bun add -d @capacitor/assets
 bunx @capacitor/assets generate --iconBackgroundColor "#ffffff" --iconBackgroundColorDark "#000000"
 bun run ios:sync
 ```
@@ -87,28 +86,36 @@ Package scripts:
     "clean:ios": "rm -rf ios/App/App/public ios/App/build ios/capacitor-cordova-ios-plugins .cap-sync-ios.stamp",
     "preandroid": "vp run setup:android",
     "preios": "vp run setup:ios",
+    "predev:android": "vp run setup:android",
+    "predev:ios": "vp run setup:ios",
     "build": "tsc && vp build",
-    "android:sync": "ionic cap sync android",
-    "ios:sync": "ionic cap sync ios",
+    "android:sync": "vpx cap sync android",
+    "ios:sync": "vpx cap sync ios",
     "ios:resolve": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
-    "android": "ionic cap run android -l --external --no-sync",
-    "ios": "ionic cap run ios -l --external --no-sync"
+    "android": "vpx cap run android --no-sync",
+    "ios": "vpx cap run ios --no-sync",
+    "dev:android": "../dev.sh android",
+    "dev:ios": "../dev.sh ios"
   }
 }
 ```
+
+`android` and `ios` install the built web bundle, so rerun them to see changes. `dev:android` and `dev:ios` use live reload: `../dev.sh` starts `vp dev` and the app loads from it over `localhost`, which works when a firewall blocks the Mac's network address. `dev:ios` is simulator only.
 
 ### Dependencies (package.json)
 
 Runtime:
 
-- `@capacitor/core`, `@capacitor/android`, `@capacitor/ios`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/keyboard`, `@capacitor/status-bar`
-- `@ionic/react`, `@ionic/react-router`
-- `react-icons` (use Material icons from `react-icons/md`)
-- `react`, `react-dom`, `react-router`, `react-router-dom`
+- `@capacitor/core`, `@capacitor/android`, `@capacitor/ios`
+- `@capacitor/keyboard` -- nothing imports it, but without it on iOS the web view isn't resized and the buttons of long dialogs end up behind the keyboard
+- `@ionic/react`
+- `react`, `react-dom`
+
+Icons are Material paths in `src/components/Icon.tsx`; there is no icon package. The status bar style is set with `SystemBars` from `@capacitor/core`.
 
 Dev:
 
-- `@capacitor/cli`, `@capacitor/assets`
+- `@capacitor/cli`
 - `onesignal-cordova-plugin` as `file:../../onesignal-cordova-plugin.tgz`
 - `typescript`, `@vitejs/plugin-react`
 
@@ -128,8 +135,8 @@ Vite env vars are read in `useOneSignal.ts`, `OneSignalApiService.ts` and `confi
 ### Native Setup
 
 ```bash
-npx ionic capacitor add android
-npx ionic capacitor add ios
+npx cap add android
+npx cap add ios
 bun run setup && bun install && npx cap sync
 ```
 
@@ -203,19 +210,13 @@ OneSignal.LiveActivities.setupDefault({
 });
 
 OneSignal.InAppMessages.setPaused(preferences.getIamPaused());
-OneSignal.Location.setShared(preferences.getLocationShared());
-
-const storedExternalUserId = preferences.getExternalUserId();
-if (storedExternalUserId) {
-  OneSignal.login(storedExternalUserId);
-}
 ```
 
 Restoration order:
 
 - Consent flags BEFORE `OneSignal.initialize(...)`
-- IAM paused + location shared AFTER initialize
-- `OneSignal.login(storedExternalUserId)` after initialize if a cached external id exists
+- IAM paused AFTER initialize
+- The external id and location shared are not restored: the SDK keeps both across launches, and the hook reads them with `getExternalId()` and `isShared()`
 
 Event listeners (addEventListener pattern, registered inside the hook's `useEffect`):
 
@@ -240,13 +241,13 @@ All listeners are removed in the `useEffect` cleanup.
 
 - State lives in a single `useOneSignal()` hook (`src/hooks/useOneSignal.ts`) called once from `HomeScreen`. No Context+reducer, no repository class, no provider wrapper -- only a separate `ToastProvider` for snackbars.
 - SDK init: module-scoped initialization in `useOneSignal.ts` waits on the Cordova `deviceready` event (via an `onDeviceReady` promise). The demo does NOT gate calls on `Capacitor.isNativePlatform()`.
-- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId)` after initialize if a cached external id exists.
+- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused AFTER initialize. The external id and location shared are read from the SDK, which keeps both across launches.
 - Stale-result protection: `requestSequenceRef` in the hook drops out-of-date REST results.
 - REST client: `OneSignalApiService` uses `CapacitorHttp` from `@capacitor/core` for push sends, user fetch, and Live Activity update/end. `TooltipHelper` uses `fetch` for the remote tooltip JSON.
 
 ### Persistence
 
-- `PreferencesService` wraps `localStorage`
+- `PreferencesService` wraps `localStorage` for consent, IAM paused, and language
 - Selected language code is persisted for display only; the SDK keeps its own language across launches
 - Triggers list (`triggersList`) is NOT persisted
 
@@ -284,7 +285,8 @@ All listeners are removed in the `useEffect` cleanup.
 
 ### Secondary Screen
 
-- Uses `IonBackButton` or chevron icon for back navigation
+- `App.tsx` switches between the two screens with a `useState` flag; there is no router. Opening it unmounts `HomeScreen`, and `useOneSignal` with it.
+- Uses an `IonButton` with the `arrow-back` icon for back navigation
 
 ### Modals/Dialogs
 
@@ -403,6 +405,7 @@ examples/demo/
     │   ├── SectionCard.tsx
     │   ├── ToggleRow.tsx
     │   ├── ActionButton.tsx
+    │   ├── Icon.tsx
     │   ├── CardKvRow.tsx
     │   ├── ListWidgets.tsx
     │   ├── ToastProvider.tsx

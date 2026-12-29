@@ -1,8 +1,8 @@
 import type { FC } from 'react';
-import { MdInfoOutline } from 'react-icons/md';
 
 import { DEFAULT_APP_ID } from '../../config';
 import CardKvRow from '../CardKvRow';
+import Icon from '../Icon';
 import SectionCard from '../SectionCard';
 import { ToggleRow } from '../ToggleRow';
 
@@ -24,7 +24,7 @@ const AppSection: FC<AppSectionProps> = ({
   <SectionCard title="App" sectionKey="app">
     {appId === DEFAULT_APP_ID ? (
       <div className="guidance-banner">
-        <MdInfoOutline />
+        <Icon name="info-outline" />
         <div>
           Set your App ID and rebuild to test all features
           <a

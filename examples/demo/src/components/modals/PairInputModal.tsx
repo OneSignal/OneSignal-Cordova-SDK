@@ -40,6 +40,9 @@ const PairInputModal: FC<PairInputModalProps> = ({
     <ModalShell open={open}>
       <form
         autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
         onSubmit={(event) => {
           event.preventDefault();
           const trimmedKey = key.trim();

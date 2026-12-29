@@ -1,6 +1,7 @@
 import { IonSpinner } from '@ionic/react';
 import { type FC, useState } from 'react';
-import { MdClose } from 'react-icons/md';
+
+import Icon from './Icon';
 
 const COLLAPSE_THRESHOLD = 5;
 
@@ -83,7 +84,7 @@ export const PairList: FC<PairListProps> = ({
               aria-label={`Remove ${item.key}`}
               data-testid={sectionKey ? `${sectionKey}_remove_${item.key}` : undefined}
             >
-              <MdClose />
+              <Icon name="close" />
             </button>
           ) : null}
         </div>
@@ -128,7 +129,7 @@ export const SingleList: FC<SingleListProps> = ({
                   aria-label={`Remove ${item}`}
                   data-testid={sectionKey ? `${sectionKey}_remove_${item}` : undefined}
                 >
-                  <MdClose />
+                  <Icon name="close" />
                 </button>
               ) : null}
             </div>

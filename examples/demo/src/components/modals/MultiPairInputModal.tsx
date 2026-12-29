@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FC } from 'react';
-import { MdClose } from 'react-icons/md';
 
+import Icon from '../Icon';
 import ModalShell from './ModalShell';
 
 type Row = { id: number; key: string; value: string };
@@ -49,6 +49,9 @@ const MultiPairInputModal: FC<MultiPairInputModalProps> = ({
     <ModalShell open={open}>
       <form
         autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
         onSubmit={(event) => {
           event.preventDefault();
           if (!isValid) return;
@@ -93,7 +96,7 @@ const MultiPairInputModal: FC<MultiPairInputModalProps> = ({
                     setRows((prev) => prev.filter((_, entryIndex) => entryIndex !== index))
                   }
                 >
-                  <MdClose />
+                  <Icon name="close" />
                 </button>
               ) : null}
             </div>

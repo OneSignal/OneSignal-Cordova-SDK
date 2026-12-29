@@ -34,6 +34,9 @@ const SingleInputModal: FC<SingleInputModalProps> = ({
     <ModalShell open={open}>
       <form
         autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
         onSubmit={(event) => {
           event.preventDefault();
           const trimmed = value.trim();

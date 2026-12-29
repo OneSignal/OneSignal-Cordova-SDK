@@ -1,7 +1,5 @@
 const CONSENT_REQUIRED_KEY = 'onesignal.demo.consentRequired';
 const CONSENT_GIVEN_KEY = 'onesignal.demo.consentGiven';
-const EXTERNAL_ID_KEY = 'onesignal.demo.externalUserId';
-const LOCATION_SHARED_KEY = 'onesignal.demo.locationShared';
 const IAM_PAUSED_KEY = 'onesignal.demo.iamPaused';
 const LANGUAGE_KEY = 'onesignal.demo.language';
 
@@ -35,26 +33,6 @@ class PreferencesService {
 
   setConsentGiven(value: boolean): void {
     localStorage.setItem(CONSENT_GIVEN_KEY, String(value));
-  }
-
-  getExternalUserId(): string | null {
-    return localStorage.getItem(EXTERNAL_ID_KEY);
-  }
-
-  setExternalUserId(value: string | null): void {
-    if (value === null) {
-      localStorage.removeItem(EXTERNAL_ID_KEY);
-      return;
-    }
-    localStorage.setItem(EXTERNAL_ID_KEY, value);
-  }
-
-  getLocationShared(): boolean {
-    return readBoolean(LOCATION_SHARED_KEY, false);
-  }
-
-  setLocationShared(value: boolean): void {
-    localStorage.setItem(LOCATION_SHARED_KEY, String(value));
   }
 
   getIamPaused(): boolean {

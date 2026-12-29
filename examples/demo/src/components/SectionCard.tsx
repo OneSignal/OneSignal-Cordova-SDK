@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from 'react';
-import { MdInfoOutline } from 'react-icons/md';
+
+import Icon from './Icon';
 
 interface SectionCardProps {
   title: string;
@@ -20,7 +21,7 @@ const SectionCard: FC<SectionCardProps> = ({ title, onInfoTap, sectionKey, child
           aria-label={`${title} info`}
           data-testid={sectionKey ? `${sectionKey}_info_icon` : undefined}
         >
-          <MdInfoOutline />
+          <Icon name="info-outline" />
         </button>
       ) : null}
     </div>

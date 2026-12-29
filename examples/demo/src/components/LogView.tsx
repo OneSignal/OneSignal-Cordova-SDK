@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FC } from 'react';
-import { MdDelete, MdExpandLess, MdExpandMore } from 'react-icons/md';
 
 import { clearLogs, useLogs } from '../services/LogService';
+import Icon from './Icon';
 
 const LogView: FC = () => {
   const logs = useLogs();
@@ -25,7 +25,7 @@ const LogView: FC = () => {
           aria-label="Clear logs"
           data-testid="log_clear_button"
         >
-          <MdDelete />
+          <Icon name="delete" />
         </button>
         <button
           type="button"
@@ -33,7 +33,7 @@ const LogView: FC = () => {
           aria-label={collapsed ? 'Expand logs' : 'Collapse logs'}
           data-testid="log_toggle_button"
         >
-          {collapsed ? <MdExpandMore /> : <MdExpandLess />}
+          {collapsed ? <Icon name="expand-more" /> : <Icon name="expand-less" />}
         </button>
       </div>
       <div className="log-list" ref={listRef} hidden={collapsed}>
