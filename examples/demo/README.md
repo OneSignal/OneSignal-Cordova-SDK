@@ -7,7 +7,6 @@ The demo uses Android package `com.onesignal.example` and iOS bundle id `com.one
 ## Prerequisites
 
 - Vite+ (`vp`)
-- [Ionic CLI](https://ionicframework.com/docs/cli) (`npm install -g @ionic/cli`), used by the `android` and `ios` scripts
 - Android Studio with an emulator or device
 - For iOS: macOS and Xcode with a valid signing configuration
 
@@ -61,7 +60,7 @@ Each command first runs `setup` (`../setup.sh`), which:
 3. Adds the Capacitor platform if missing (iOS with Swift Package Manager, which requires Capacitor 8.4.0 or newer)
 4. Runs `cap sync` when inputs changed
 
-It then launches the app with live reload.
+It then builds and launches the app. There is no live reload, so rerun the command to see changes.
 
 If an existing generated `ios/` folder uses CocoaPods, setup recreates it with Swift Package Manager.
 

@@ -13,12 +13,11 @@
     "preandroid": "vp run setup:android",
     "preios": "vp run setup:ios",
     "build": "tsc && vp build",
-    "ionic:serve": "vp dev",
-    "android:sync": "ionic cap sync android",
-    "ios:sync": "ionic cap sync ios",
+    "android:sync": "vpx cap sync android",
+    "ios:sync": "vpx cap sync ios",
     "ios:resolve": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
-    "android": "ionic cap run android -l --external --no-sync",
-    "ios": "ionic cap run ios -l --external --no-sync"
+    "android": "vpx cap run android --no-sync",
+    "ios": "vpx cap run ios --no-sync"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

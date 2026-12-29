@@ -87,17 +87,16 @@ Package scripts:
     "preandroid": "vp run setup:android",
     "preios": "vp run setup:ios",
     "build": "tsc && vp build",
-    "ionic:serve": "vp dev",
-    "android:sync": "ionic cap sync android",
-    "ios:sync": "ionic cap sync ios",
+    "android:sync": "vpx cap sync android",
+    "ios:sync": "vpx cap sync ios",
     "ios:resolve": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
-    "android": "ionic cap run android -l --external --no-sync",
-    "ios": "ionic cap run ios -l --external --no-sync"
+    "android": "vpx cap run android --no-sync",
+    "ios": "vpx cap run ios --no-sync"
   }
 }
 ```
 
-`ionic:serve` is what `ionic cap run -l` starts for live reload. Without it Ionic looks for a `vite` command, which `vite-plus-core` doesn't provide, and offers to install Vite.
+`android` and `ios` install the built web bundle, with no live reload. Rerun them to see changes.
 
 ### Dependencies (package.json)
 
@@ -132,8 +131,8 @@ Vite env vars are read in `useOneSignal.ts`, `OneSignalApiService.ts` and `confi
 ### Native Setup
 
 ```bash
-npx ionic capacitor add android
-npx ionic capacitor add ios
+npx cap add android
+npx cap add ios
 bun run setup && bun install && npx cap sync
 ```
 
