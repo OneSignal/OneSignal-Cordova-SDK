@@ -1,11 +1,11 @@
 import { IonSelect, IonSelectOption } from '@ionic/react';
-import { chevronDown } from 'ionicons/icons';
 import type { FC } from 'react';
 import { useState } from 'react';
 
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
 import CardKvRow from '../CardKvRow';
+import { iconDataUrl } from '../Icon';
 import SingleInputModal from '../modals/SingleInputModal';
 import SectionCard from '../SectionCard';
 
@@ -101,7 +101,7 @@ const UserSection: FC<UserSectionProps> = ({
           <IonSelect
             className="language-select"
             interface="popover"
-            toggleIcon={chevronDown}
+            toggleIcon={iconDataUrl('arrow-drop-down')}
             justify="end"
             interfaceOptions={{ cssClass: 'language-popover' }}
             value={language}

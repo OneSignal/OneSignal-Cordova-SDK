@@ -48,8 +48,6 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.4",
-    "@types/bun": "latest",
     "@types/cordova": "^11.0.3",
     "@vitest/coverage-v8": "5.1.0",
     "happy-dom": "^20.0.8",

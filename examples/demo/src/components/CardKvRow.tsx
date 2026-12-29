@@ -1,7 +1,7 @@
 import type { FC } from 'react';
-import { MdContentCopy } from 'react-icons/md';
 
 import { copyToClipboard, osConfirmsCopy } from '../services/Clipboard';
+import Icon from './Icon';
 import { useSnackbar } from './ToastProvider';
 
 interface CardKvRowProps {
@@ -35,7 +35,7 @@ const CardKvRow: FC<CardKvRowProps> = ({ label, value, testID, copyable = false 
           onClick={() => void handleCopy()}
           aria-label={`Copy ${label}`}
         >
-          <MdContentCopy />
+          <Icon name="content-copy" />
         </button>
       ) : null}
     </div>
