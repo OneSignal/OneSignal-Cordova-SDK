@@ -119,6 +119,8 @@ const LiveActivitySection: FC<LiveActivitySectionProps> = ({
             placeholder="Activity ID"
             autoCapitalize="none"
             autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
             data-testid="live_activity_id_input"
           />
         </div>
@@ -135,6 +137,8 @@ const LiveActivitySection: FC<LiveActivitySectionProps> = ({
             placeholder="Order #"
             autoCapitalize="none"
             autoCorrect="off"
+            autoComplete="off"
+            spellCheck={false}
             data-testid="live_activity_order_input"
           />
         </div>

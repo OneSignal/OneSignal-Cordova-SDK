@@ -24,6 +24,9 @@ const CustomNotificationModal: FC<CustomNotificationModalProps> = ({ open, onClo
     <ModalShell open={open}>
       <form
         autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
         onSubmit={(event) => {
           event.preventDefault();
           const trimmedTitle = title.trim();

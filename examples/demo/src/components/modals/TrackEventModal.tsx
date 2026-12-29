@@ -43,6 +43,9 @@ const TrackEventModal: FC<TrackEventModalProps> = ({ open, onClose, onSubmit }) 
     <ModalShell open={open}>
       <form
         autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
         onSubmit={(event) => {
           event.preventDefault();
           if (!canSubmit || !parsed.ok) return;

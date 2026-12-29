@@ -49,6 +49,9 @@ const MultiPairInputModal: FC<MultiPairInputModalProps> = ({
     <ModalShell open={open}>
       <form
         autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
         onSubmit={(event) => {
           event.preventDefault();
           if (!isValid) return;
