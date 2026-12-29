@@ -60,7 +60,16 @@ Each command first runs `setup` (`../setup.sh`), which:
 3. Adds the Capacitor platform if missing (iOS with Swift Package Manager, which requires Capacitor 8.4.0 or newer)
 4. Runs `cap sync` when inputs changed
 
-It then builds and launches the app. There is no live reload, so rerun the command to see changes.
+It then builds and launches the app. Rerun the command to see changes.
+
+For live reload while editing the demo's TypeScript or CSS:
+
+```sh
+vp run dev:android
+vp run dev:ios   # simulators only
+```
+
+These also run `setup` first. Press `Ctrl+C` to stop. Plugin and native changes need a rerun.
 
 If an existing generated `ios/` folder uses CocoaPods, setup recreates it with Swift Package Manager.
 

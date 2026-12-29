@@ -86,17 +86,21 @@ Package scripts:
     "clean:ios": "rm -rf ios/App/App/public ios/App/build ios/capacitor-cordova-ios-plugins .cap-sync-ios.stamp",
     "preandroid": "vp run setup:android",
     "preios": "vp run setup:ios",
+    "predev:android": "vp run setup:android",
+    "predev:ios": "vp run setup:ios",
     "build": "tsc && vp build",
     "android:sync": "vpx cap sync android",
     "ios:sync": "vpx cap sync ios",
     "ios:resolve": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
     "android": "vpx cap run android --no-sync",
-    "ios": "vpx cap run ios --no-sync"
+    "ios": "vpx cap run ios --no-sync",
+    "dev:android": "../dev.sh android",
+    "dev:ios": "../dev.sh ios"
   }
 }
 ```
 
-`android` and `ios` install the built web bundle, with no live reload. Rerun them to see changes.
+`android` and `ios` install the built web bundle, so rerun them to see changes. `dev:android` and `dev:ios` use live reload: `../dev.sh` starts `vp dev` and the app loads from it over `localhost`, which works when a firewall blocks the Mac's network address. `dev:ios` is simulator only.
 
 ### Dependencies (package.json)
 

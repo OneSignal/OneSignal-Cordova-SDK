@@ -12,12 +12,16 @@
     "clean:ios": "rm -rf ios/App/App/public ios/App/build ios/capacitor-cordova-ios-plugins .cap-sync-ios.stamp",
     "preandroid": "vp run setup:android",
     "preios": "vp run setup:ios",
+    "predev:android": "vp run setup:android",
+    "predev:ios": "vp run setup:ios",
     "build": "tsc && vp build",
     "android:sync": "vpx cap sync android",
     "ios:sync": "vpx cap sync ios",
     "ios:resolve": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
     "android": "vpx cap run android --no-sync",
-    "ios": "vpx cap run ios --no-sync"
+    "ios": "vpx cap run ios --no-sync",
+    "dev:android": "../dev.sh android",
+    "dev:ios": "../dev.sh ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
