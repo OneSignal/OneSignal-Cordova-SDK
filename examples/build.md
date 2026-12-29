@@ -87,6 +87,7 @@ Package scripts:
     "preandroid": "vp run setup:android",
     "preios": "vp run setup:ios",
     "build": "tsc && vp build",
+    "ionic:serve": "vp dev",
     "android:sync": "ionic cap sync android",
     "ios:sync": "ionic cap sync ios",
     "ios:resolve": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
@@ -95,6 +96,8 @@ Package scripts:
   }
 }
 ```
+
+`ionic:serve` is what `ionic cap run -l` starts for live reload. Without it Ionic looks for a `vite` command, which `vite-plus-core` doesn't provide, and offers to install Vite.
 
 ### Dependencies (package.json)
 

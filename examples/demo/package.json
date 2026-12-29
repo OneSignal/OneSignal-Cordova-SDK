@@ -13,6 +13,7 @@
     "preandroid": "vp run setup:android",
     "preios": "vp run setup:ios",
     "build": "tsc && vp build",
+    "ionic:serve": "vp dev",
     "android:sync": "ionic cap sync android",
     "ios:sync": "ionic cap sync ios",
     "ios:resolve": "xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj",
