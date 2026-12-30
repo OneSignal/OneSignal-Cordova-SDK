@@ -388,10 +388,8 @@ public class OneSignalPush extends CordovaPlugin
             // had no app id, and the listener lists do not dedupe.
             if (!listenersAdded) {
                 OneSignal.getNotifications().addForegroundLifecycleListener(this);
-                if (OneSignalInAppMessagingController.isAvailable()) {
-                    OneSignal.getInAppMessages().addLifecycleListener(this);
-                    OneSignal.getInAppMessages().addClickListener(this);
-                }
+                OneSignal.getInAppMessages().addLifecycleListener(this);
+                OneSignal.getInAppMessages().addClickListener(this);
                 // Set last so a throw on the first access lets the next init retry.
                 listenersAdded = true;
             }
@@ -769,9 +767,7 @@ public class OneSignalPush extends CordovaPlugin
         hasAddedNotificationClickListener = false;
         OneSignal.getNotifications().removeClickListener(this);
         OneSignal.getNotifications().removeForegroundLifecycleListener(this);
-        if (OneSignalInAppMessagingController.isAvailable()) {
-            OneSignal.getInAppMessages().removeClickListener(this);
-            OneSignal.getInAppMessages().removeLifecycleListener(this);
-        }
+        OneSignal.getInAppMessages().removeClickListener(this);
+        OneSignal.getInAppMessages().removeLifecycleListener(this);
     }
 }
