@@ -29,7 +29,7 @@ export default defineConfig({
   },
   test: {
     clearMocks: true,
-    environment: 'happy-dom',
+    setupFiles: ['./mocks/setup.ts'],
     include: ['**/*.test.ts', '**/*.test.tsx'],
     coverage: {
       exclude: ['mocks/**', 'www/helpers.ts'],

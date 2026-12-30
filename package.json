@@ -50,7 +50,6 @@
   "devDependencies": {
     "@types/cordova": "^11.0.3",
     "@vitest/coverage-v8": "5.1.2",
-    "happy-dom": "^20.0.8",
     "typescript": "^5.9.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vite-plus": "1.12.0",
